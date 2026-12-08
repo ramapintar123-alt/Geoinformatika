@@ -1,0 +1,2337 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SIGAP - Sistem Informasi Geografis Alternatif Perdealeran</title>
+  <script>(function () { var t; try { t = localStorage.getItem('theme') } catch (e) { } document.documentElement.dataset.theme = (t === 'light' || t === 'dark') ? t : 'light'; if (location.hash === '#peta') document.documentElement.classList.add('in-map') })()</script>
+  <link rel="stylesheet" href="css/leaflet.css">
+  <link rel="stylesheet" href="css/MarkerCluster.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Volkhov:wght@700&display=swap">
+  <style>
+    /* ===== palet: diambil dari peta (biru muda = bengkel & tombol lokasi, merah = dealer, kuning = radius) ===== */
+    :root {
+      color-scheme: light;
+      --gx: clamp(18px, 5.5vw, 80px);
+      --font: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --serif: "Volkhov", Georgia, serif;
+      --bg: #f3f8fd;
+      --home: #fff;
+      --surface: #fff;
+      --side: #f6fafe;
+      --panel: rgba(255, 255, 255, .96);
+      --line: #dce7f2;
+      --line2: #bfd2e4;
+      --text: #16202a;
+      --muted: #566879;
+      --card: #fff;
+      --card-hover: #f0f8ff;
+      --input: #fff;
+      --hover: rgba(14, 80, 140, .06);
+      --active: rgba(14, 80, 140, .10);
+      --shadow: 0 12px 32px rgba(15, 70, 120, .14);
+      --shadow-sm: 0 6px 18px rgba(15, 70, 120, .08);
+      --link: #0369a1;
+      --ytext: #8a6400;
+      --alttext: #0369a1;
+      --rtext: #dc2626;
+      --scroll: #bfd2e4;
+      --ph: #7f90a0;
+      --kl: #33414e;
+      --klsh: #fff;
+      --map-bg: #e4eff8;
+      --red: #ef4444;
+      --red-strong: #dc2626;
+      --blue: #4f8ef7;
+      --sky: #38bdf8;
+      --sky-ink: #04202c;
+      --yellow: #facc15;
+      --sky-soft: #e0f2fe;
+      --red-soft: #fde8e6;
+      --yellow-soft: #fef6d0;
+      --hero-blob: #dcf0fd;
+      --accent: var(--red-strong);
+      --on-accent: #fff;
+      --accent-soft: var(--red-soft);
+      --jam: #4b5563;
+      --k-barat: #d6cbf4;
+      --k-selatan: #bcdaf9;
+      --k-tengah: #c4f3d3;
+      --k-timur: #f0eebe;
+      --k-utara: #f7c9b5;
+      --k-edge: #fff
+    }
+
+    :root[data-theme=dark] {
+      color-scheme: dark;
+      --bg: #0e141b;
+      --home: #0e141b;
+      --surface: #121922;
+      --side: #11171f;
+      --panel: rgba(17, 22, 28, .94);
+      --line: #27303a;
+      --line2: #3a4551;
+      --text: #e8edf2;
+      --muted: #93a0ad;
+      --card: #161d25;
+      --card-hover: #1b2530;
+      --input: #0d1217;
+      --hover: rgba(255, 255, 255, .05);
+      --active: rgba(255, 255, 255, .09);
+      --shadow: 0 12px 32px rgba(0, 0, 0, .5);
+      --shadow-sm: 0 6px 18px rgba(0, 0, 0, .3);
+      --jam: #b3bdc8;
+      --link: #7dd3fc;
+      --ytext: #facc15;
+      --alttext: #7dd3fc;
+      --rtext: #ff7a7a;
+      --scroll: #2c3641;
+      --ph: #6f7c89;
+      --kl: #9aa7b3;
+      --klsh: #0f1419;
+      --map-bg: #0f1419;
+      --sky-soft: rgba(56, 189, 248, .14);
+      --red-soft: rgba(239, 68, 68, .16);
+      --yellow-soft: rgba(250, 204, 21, .13);
+      --hero-blob: rgba(56, 189, 248, .10);
+      --k-barat: #4b3a7a;
+      --k-selatan: #27517f;
+      --k-tengah: #2b6b49;
+      --k-timur: #5f5e2b;
+      --k-utara: #6b3a26;
+      --k-edge: #27303a
+    }
+
+    body[data-mode=bengkel] {
+      --accent: var(--sky);
+      --on-accent: var(--sky-ink);
+      --accent-soft: var(--sky-soft)
+    }
+
+    body[data-mode=radius] {
+      --accent: var(--yellow);
+      --on-accent: #231a00;
+      --accent-soft: var(--yellow-soft)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.5 var(--font);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer
+    }
+
+    a {
+      color: inherit
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--link);
+      outline-offset: 2px
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    /* ===== header bersama (beranda & peta) ===== */
+    .sitehdr {
+      flex: none;
+      position: relative;
+      z-index: 4000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 24px;
+      flex-wrap: wrap;
+      padding: 14px var(--gx);
+      background: var(--surface);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text)
+    }
+
+    .brand b {
+      font: 700 27px/1 var(--serif);
+      letter-spacing: .04em
+    }
+
+    #nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 2.6vw, 32px);
+      flex-wrap: wrap;
+      font-size: 15px;
+      font-weight: 500
+    }
+
+    #nav a {
+      text-decoration: none;
+      padding: 6px 0;
+      border-bottom: 3px solid transparent;
+      transition: color .2s, border-color .2s
+    }
+
+    #nav a:hover {
+      color: var(--link)
+    }
+
+    #nav a[aria-current=page] {
+      font-weight: 600;
+      border-bottom-color: var(--sky)
+    }
+
+    .tbtn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 10px;
+      border: 1.5px solid var(--text);
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color .2s
+    }
+
+    .tbtn:hover {
+      background: var(--hover)
+    }
+
+    #dock {
+      display: contents
+    }
+
+    .dtg {
+      display: none
+    }
+
+    #views {
+      flex: 1;
+      min-height: 0;
+      position: relative
+    }
+
+    /* ===== halaman peta: sidebar kiri + peta ===== */
+    #work {
+      position: absolute;
+      inset: 0;
+      display: flex
+    }
+
+    #side {
+      flex: 0 0 380px;
+      max-width: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--side);
+      border-right: 1px solid var(--line);
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll) transparent
+    }
+
+    .sd-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 22px 24px 0
+    }
+
+    #ptitle {
+      margin: 0;
+      font: 700 26px/1.2 var(--serif)
+    }
+
+    #ptitle::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 10px;
+      vertical-align: 2px
+    }
+
+    #pcount {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap
+    }
+
+    #rail {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin: 16px 24px 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--hover)
+    }
+
+    #rail button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 9px 2px 8px;
+      border: 0;
+      border-radius: 11px;
+      background: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      transition: background-color .2s, color .2s
+    }
+
+    #rail button:hover {
+      color: var(--text)
+    }
+
+    #rail button[aria-pressed=true] {
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm), inset 0 -3px 0 var(--accent)
+    }
+
+    #hint {
+      margin: 10px 0 0;
+      padding: 0 24px;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    #sel {
+      margin: 12px 24px 0;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--yellow-soft);
+      border: 1px solid rgba(250, 204, 21, .55)
+    }
+
+    #sel small {
+      color: var(--ytext);
+      font-weight: 600;
+      font-size: 12px
+    }
+
+    #sel b {
+      display: block;
+      font-size: 15px;
+      margin: 2px 0
+    }
+
+    #sel span {
+      color: var(--muted);
+      font-size: 12.5px;
+      display: block
+    }
+
+    #tools {
+      padding: 14px 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    #q,
+    #sort {
+      width: 100%;
+      min-height: 44px;
+      background: var(--input);
+      border: 1.5px solid var(--line2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0 14px;
+      font: inherit;
+      font-size: 14px
+    }
+
+    #q::placeholder {
+      color: var(--ph)
+    }
+
+    #sort {
+      min-height: 40px;
+      font-size: 13.5px
+    }
+
+    #q:focus,
+    #sort:focus {
+      border-color: var(--sky);
+      outline: 0
+    }
+
+    #qwrap {
+      position: relative
+    }
+
+    #sugg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 30;
+      margin: 0;
+      padding: 6px;
+      list-style: none;
+      max-height: 264px;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1.5px solid var(--line2);
+      border-radius: 12px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, .28)
+    }
+
+    #sugg[hidden] {
+      display: none
+    }
+
+    #sugg li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px
+    }
+
+    #sugg li:hover,
+    #sugg li.on {
+      background: var(--line);
+      background: color-mix(in srgb, var(--sky) 16%, transparent)
+    }
+
+    #sugg mark {
+      background: none;
+      color: var(--sky);
+      font-weight: 700
+    }
+
+    .sg-l {
+      flex: 1;
+      min-width: 0
+    }
+
+    .sg-m {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap
+    }
+
+    .locbtn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--sky);
+      color: var(--sky-ink);
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, .32);
+      transition: filter .2s
+    }
+
+    .locbtn:hover {
+      filter: brightness(1.06)
+    }
+
+    .alt {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: calc(100% - 48px);
+      margin: 12px 24px 0;
+      min-height: 42px;
+      padding: 0 12px;
+      background: transparent;
+      border: 1.5px solid var(--sky);
+      color: var(--alttext);
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      transition: background-color .2s
+    }
+
+    .alt:hover {
+      background: var(--sky-soft)
+    }
+
+    #chips {
+      padding: 12px 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px
+    }
+
+    .grp {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .chip {
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: 12.5px;
+      transition: background-color .2s, border-color .2s, color .2s
+    }
+
+    .chip:hover {
+      border-color: var(--line2);
+      color: var(--text)
+    }
+
+    .chip[aria-pressed=true] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+      font-weight: 600
+    }
+
+    .chip i {
+      font-style: normal;
+      opacity: .75;
+      margin-left: 4px
+    }
+
+    #list {
+      flex: 1 1 auto;
+      min-height: 180px;
+      overflow: auto;
+      padding: 14px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll) transparent
+    }
+
+    .card {
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color .2s, background-color .2s
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      background: var(--card-hover)
+    }
+
+    .card .top {
+      display: flex;
+      gap: 8px;
+      align-items: baseline
+    }
+
+    .card .nm {
+      font-weight: 600;
+      flex: 1
+    }
+
+    .card .km {
+      font-weight: 700;
+      color: var(--rtext);
+      white-space: nowrap
+    }
+
+    .card .mt {
+      font-size: 12.5px;
+      color: var(--muted)
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 18px 4px;
+      text-align: center
+    }
+
+    #stage {
+      flex: 1;
+      min-width: 0;
+      position: relative
+    }
+
+    #map {
+      position: absolute;
+      inset: 0;
+      background: var(--map-bg)
+    }
+
+    .float {
+      position: absolute;
+      z-index: 1000;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow)
+    }
+
+    #ttl {
+      left: 50%;
+      transform: translateX(-50%);
+      top: 14px;
+      margin: 0;
+      padding: 8px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap
+    }
+
+    #err {
+      left: 50%;
+      top: 62px;
+      transform: translateX(-50%);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border-color: var(--red);
+      max-width: 80%
+    }
+
+    #legend {
+      left: 14px;
+      bottom: 14px;
+      width: 226px;
+      max-height: calc(100% - 28px);
+      overflow: auto;
+      border-radius: 16px;
+      padding: 12px 16px 14px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll) transparent
+    }
+
+    #legend summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px
+    }
+
+    #legend p {
+      margin: 8px 0 2px;
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .lg {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      margin-top: 6px
+    }
+
+    .lg .sw {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex: none
+    }
+
+    .lg label {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      cursor: pointer
+    }
+
+    .lgb {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-right: 8px
+    }
+
+    .leaflet-top.leaflet-left {
+      left: 4px;
+      top: 4px
+    }
+
+    .leaflet-bar {
+      border: 0 !important;
+      border-radius: 12px;
+      box-shadow: var(--shadow) !important;
+      overflow: hidden
+    }
+
+    .leaflet-bar a {
+      background: var(--panel);
+      color: var(--text);
+      border-bottom-color: var(--line)
+    }
+
+    .leaflet-bar a:hover {
+      background: var(--card-hover);
+      color: var(--text)
+    }
+
+    .leaflet-container .leaflet-control-attribution {
+      background: var(--panel);
+      color: var(--muted)
+    }
+
+    .leaflet-control-attribution a {
+      color: var(--muted)
+    }
+
+    /* penanda peta */
+    .pin {
+      display: block;
+      width: 14px;
+      height: 14px;
+      margin: 3px;
+      background: var(--red);
+      border: 2px solid #fff;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .5)
+    }
+
+    .pin.dim {
+      opacity: .55;
+      transform: rotate(-45deg) scale(.85)
+    }
+
+    .pin.sel {
+      background: var(--yellow);
+      border-color: #1b1500;
+      width: 16px;
+      height: 16px;
+      margin: 2px;
+      position: relative
+    }
+
+    .pin.sel::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid #d49a06;
+      animation: ping 1.8s ease-out 3
+    }
+
+    .bi {
+      display: block;
+      width: 26px;
+      height: 26px;
+      object-fit: cover;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #fff;
+      box-sizing: border-box;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .5)
+    }
+
+    .bi.dim {
+      opacity: .55;
+      transform: scale(.85)
+    }
+
+    .bi.sm {
+      width: 22px;
+      height: 22px
+    }
+
+    @keyframes ping {
+      from {
+        transform: scale(.6);
+        opacity: .9
+      }
+
+      to {
+        transform: scale(1.9);
+        opacity: 0
+      }
+    }
+
+    .dot {
+      display: block;
+      width: 12px;
+      height: 12px;
+      margin: 2px;
+      border-radius: 50%;
+      box-sizing: content-box;
+      border: 2px solid #fff
+    }
+
+    .dot.sp {
+      background: var(--blue);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 1px 5px rgba(0, 0, 0, .4)
+    }
+
+    .dot.spr {
+      background: #2dd4bf;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 1px 5px rgba(0, 0, 0, .4)
+    }
+
+    .dot.nsp {
+      background: rgba(17, 22, 28, .6);
+      border-color: var(--blue);
+      border-width: 3px;
+      width: 10px;
+      height: 10px
+    }
+
+    .dot.mtr {
+      border-radius: 3px;
+      transform: rotate(45deg)
+    }
+
+    .mc b {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      margin: 3px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #0b1220;
+      font-size: 12px
+    }
+
+    .mc {
+      background: rgba(79, 142, 247, .3);
+      border-radius: 50%
+    }
+
+    .me {
+      display: block;
+      width: 12px;
+      height: 12px;
+      margin: 2px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 3px solid #fff;
+      box-sizing: content-box;
+      box-shadow: 0 0 0 6px rgba(56, 189, 248, .25)
+    }
+
+    /* popup */
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow)
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px
+    }
+
+    .leaflet-popup-content {
+      margin: 14px 16px;
+      font-family: inherit
+    }
+
+    .leaflet-container a.leaflet-popup-close-button {
+      color: var(--muted)
+    }
+
+    .pp b {
+      font-size: 15px;
+      display: block;
+      padding-right: 12px
+    }
+
+    .pp .sub {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-bottom: 6px
+    }
+
+    .pp p {
+      margin: 4px 0;
+      font-size: 13px
+    }
+
+    .pp a {
+      color: var(--link)
+    }
+
+    .btn {
+      margin-top: 9px;
+      background: var(--yellow);
+      color: #1b1500;
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 12.5px
+    }
+
+    .btn:hover {
+      filter: brightness(1.08)
+    }
+
+    .btn2 {
+      margin-top: 10px;
+      background: transparent;
+      border: 1px solid rgba(250, 204, 21, .7);
+      color: var(--ytext);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 600;
+      font-size: 12.5px
+    }
+
+    .btn2:hover {
+      background: var(--yellow-soft)
+    }
+
+    .leaflet-tooltip {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line)
+    }
+
+    .leaflet-tooltip-top::before {
+      border-top-color: var(--card)
+    }
+
+    .leaflet-tooltip.kl {
+      background: none;
+      border: 0;
+      box-shadow: none;
+      color: var(--kl);
+      font-weight: 600;
+      font-size: 12px;
+      pointer-events: none;
+      text-shadow: 0 0 3px var(--klsh), 0 0 3px var(--klsh), 0 0 3px var(--klsh)
+    }
+
+    .nolbl .kl {
+      display: none
+    }
+
+    .jam {
+      margin: 6px 0 2px;
+      font-size: 13px
+    }
+
+    .jam .jh {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 2px
+    }
+
+    .jam .g {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      column-gap: 10px;
+      row-gap: 2px;
+      align-items: baseline
+    }
+
+    .jam .g span {
+      color: var(--jam)
+    }
+
+    .jam .g .one {
+      grid-column: 1/-1
+    }
+
+    /* ===== beranda ===== */
+    #home {
+      position: absolute;
+      inset: 0;
+      z-index: 3000;
+      overflow: auto;
+      background: var(--home);
+      display: flex;
+      flex-direction: column;
+      scroll-behavior: smooth;
+      transition: opacity .45s ease, transform .45s ease, visibility 0s
+    }
+
+    html.in-map #home {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-14px);
+      pointer-events: none;
+      transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s
+    }
+
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 32px;
+      padding: 32px var(--gx) 40px
+    }
+
+    .hero-copy {
+      flex: 1 1 480px
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--rtext)
+    }
+
+    .hero h1 {
+      margin: 18px 0 20px;
+      font: 700 clamp(2.2rem, 5vw, 3.9rem)/1.12 var(--serif)
+    }
+
+    .hl {
+      background: linear-gradient(transparent 82%, var(--yellow) 82%, var(--yellow) 92%, transparent 92%)
+    }
+
+    .hero p.sub {
+      margin: 0 0 32px;
+      max-width: 470px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.8
+    }
+
+    .cta {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap
+    }
+
+    .cta-main {
+      display: inline-flex;
+      align-items: center;
+      min-height: 52px;
+      padding: 0 34px;
+      border-radius: 10px;
+      background: var(--sky);
+      color: var(--sky-ink);
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 10px 24px rgba(56, 189, 248, .38);
+      transition: transform .15s, filter .15s
+    }
+
+    .cta-main:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06)
+    }
+
+    .cta-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 52px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none
+    }
+
+    .cta-ghost:hover {
+      color: var(--link)
+    }
+
+    .cta-ghost span {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--red-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .hero-vis {
+      flex: 1 1 440px;
+      max-width: 560px;
+      position: relative;
+      min-height: 520px
+    }
+
+    .hero-vis>svg.blob {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 100%;
+      height: 100%
+    }
+
+    .hv-card {
+      position: absolute;
+      left: 40px;
+      top: 80px;
+      width: 390px;
+      height: 340px;
+      overflow: hidden;
+      border-radius: 18px;
+      background: var(--map-bg);
+      box-shadow: var(--shadow)
+    }
+
+    .hv-card svg {
+      display: block;
+      width: 100%;
+      height: 100%
+    }
+
+    .hv-card text {
+      font-family: var(--font)
+    }
+
+    .hv-float {
+      position: absolute;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 12px 16px
+    }
+
+    .hv-float small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .hv-float b {
+      display: block;
+      font-size: 14px
+    }
+
+    .hv-dealer {
+      right: 12px;
+      top: 36px
+    }
+
+    .hv-res {
+      left: 0;
+      bottom: 34px;
+      max-width: 300px
+    }
+
+    .hv-res small {
+      margin-top: 2px
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding: 8px var(--gx) 56px
+    }
+
+    .stat {
+      flex: 1 1 160px
+    }
+
+    .stat .n {
+      font: 700 40px/1.2 var(--serif)
+    }
+
+    .stat .l {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    .lbr {
+      display: flex
+    }
+
+    .lbr img {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      border: 2px solid var(--surface);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+      margin-left: -6px
+    }
+
+    .lbr img:first-child {
+      margin-left: 0
+    }
+
+    .sec {
+      padding: 0 var(--gx) 72px;
+      scroll-margin-top: 12px
+    }
+
+    .sec h2 {
+      margin: 8px 0 28px;
+      font: 700 clamp(1.6rem, 3vw, 2.25rem)/1.2 var(--serif)
+    }
+
+    .rgrid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px
+    }
+
+    .rc {
+      flex: 1 1 260px;
+      overflow: hidden;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm)
+    }
+
+    .rc-bar {
+      height: 8px;
+      background: var(--sky)
+    }
+
+    .rc-body {
+      padding: 20px
+    }
+
+    .rc-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700
+    }
+
+    .rc-km {
+      color: var(--rtext);
+      white-space: nowrap
+    }
+
+    .rc-m {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    .rc-m+.rc-m {
+      margin-top: 2px
+    }
+
+    .steps .rc-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .step-no {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 700 18px/1 var(--serif)
+    }
+
+    .steps h3 {
+      margin: 0;
+      font-size: 17px
+    }
+
+    .steps p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7
+    }
+
+    footer.foot {
+      margin-top: auto;
+      padding: 22px var(--gx);
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    @keyframes fadein {
+      from {
+        opacity: 0
+      }
+    }
+
+    .leaflet-marker-icon>i,
+    .leaflet-marker-icon>img {
+      animation: fadein .4s ease backwards
+    }
+
+    body[data-mode=radius] .leaflet-marker-icon>i,
+    body[data-mode=radius] .leaflet-marker-icon>img {
+      animation-delay: .3s
+    }
+
+    .radius-circle {
+      animation: fadein .9s ease .25s backwards
+    }
+
+    @media (max-width:860px) {
+      .sitehdr {
+        flex-wrap: nowrap;
+        padding: 6px 12px;
+        gap: 8px
+      }
+
+      .brand {
+        flex: none;
+        gap: 7px
+      }
+
+      .brand svg {
+        width: 26px;
+        height: 26px
+      }
+
+      .brand b {
+        font-size: 20px
+      }
+
+      #nav {
+        flex-wrap: nowrap;
+        gap: 12px;
+        font-size: 13px
+      }
+
+      #nav a {
+        padding: 4px 0;
+        border-bottom-width: 2px;
+        white-space: nowrap
+      }
+
+      #thLbl {
+        display: none
+      }
+
+      .tbtn {
+        padding: 0 9px;
+        min-height: 34px;
+        border-radius: 9px
+      }
+
+      .hero {
+        padding-top: 20px
+      }
+
+      #work {
+        flex-direction: column
+      }
+
+      #stage {
+        flex: 1 1 auto;
+        min-height: 0
+      }
+
+      /* panel fitur = bottom sheet yang bisa ditarik naik/turun */
+      #side {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1200;
+        flex: none;
+        width: auto;
+        height: var(--sh, 50%);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border: 0;
+        border-top: 1px solid var(--line);
+        border-radius: 20px 20px 0 0;
+        background: var(--side);
+        box-shadow: 0 -10px 30px rgba(15, 70, 120, .18);
+        transition: height .28s cubic-bezier(.2, .8, .2, 1)
+      }
+
+      #work.drag #side,
+      #work.drag .leaflet-bottom {
+        transition: none
+      }
+
+      .sd-head {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        touch-action: none;
+        cursor: grab;
+        user-select: none;
+        align-items: center;
+        padding: 20px 18px 10px;
+        background: var(--side);
+        border-radius: 20px 20px 0 0
+      }
+
+      .sd-head::before {
+        content: "";
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        width: 42px;
+        height: 5px;
+        margin-left: -21px;
+        border-radius: 3px;
+        background: var(--line2)
+      }
+
+      #ptitle {
+        font-size: 17px
+      }
+
+      #ptitle::before {
+        width: 8px;
+        height: 8px;
+        margin-right: 8px;
+        vertical-align: 1px
+      }
+
+      .dtg {
+        display: none
+      }
+
+      #rail,
+      #hint,
+      #tools,
+      #chips,
+      #list,
+      #sel {
+        margin-left: 18px;
+        margin-right: 18px
+      }
+
+      #tools,
+      #chips,
+      #list {
+        padding-left: 0;
+        padding-right: 0
+      }
+
+      #hint {
+        padding: 0
+      }
+
+      #useMe {
+        width: calc(100% - 36px);
+        margin-left: 18px;
+        margin-right: 18px
+      }
+
+      #list {
+        flex: none;
+        min-height: 0;
+        overflow: visible;
+        padding-bottom: 28px
+      }
+
+      .leaflet-bottom {
+        bottom: var(--sh, 0px);
+        transition: bottom .28s cubic-bezier(.2, .8, .2, 1)
+      }
+
+      #ttl {
+        display: none
+      }
+
+      .leaflet-control-zoom {
+        display: none
+      }
+
+      /* legenda ringkas: sekitar 1/3 lebar layar, kiri atas di bawah header */
+      #legend {
+        left: 8px;
+        top: 8px;
+        bottom: auto;
+        width: 33.333vw;
+        min-width: 118px;
+        max-height: calc(100% - 80px);
+        padding: 7px 9px 8px;
+        border-radius: 12px;
+        font-size: 10.5px
+      }
+
+      #legend summary {
+        font-size: 11.5px
+      }
+
+      #legend .lg {
+        font-size: 10.5px;
+        gap: 6px;
+        margin-top: 4px
+      }
+
+      #legend .lg .sw {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px
+      }
+
+      #legend .lg label {
+        gap: 6px
+      }
+
+      #legend p {
+        font-size: 10px;
+        margin: 6px 0 0
+      }
+
+      #legend img {
+        width: 15px !important;
+        height: 15px !important
+      }
+
+      #legend .lgb {
+        margin-right: 6px;
+        gap: 3px
+      }
+
+      #src {
+        display: none
+      }
+
+      .hv-card {
+        position: relative;
+        left: auto;
+        top: auto;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1.15
+      }
+
+      .hero-vis {
+        min-height: 0
+      }
+
+      .hero-vis>svg.blob,
+      .hv-float {
+        display: none
+      }
+    }
+
+    @media (max-width:560px) {
+      #nav {
+        gap: 10px;
+        font-size: 12.5px
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      .pin.sel::after,
+      .leaflet-marker-icon>i,
+      .leaflet-marker-icon>img,
+      .radius-circle {
+        animation: none
+      }
+
+      * {
+        transition: none !important
+      }
+
+      #home {
+        scroll-behavior: auto
+      }
+    }
+  </style>
+</head>
+
+<body data-mode="dealer">
+
+  <header class="sitehdr">
+    <a class="brand" href="#" aria-label="SIGAP, kembali ke beranda">
+      <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <circle cx="20" cy="20" r="17" stroke="#facc15" stroke-width="2.5" stroke-dasharray="4 4" />
+        <path d="M20 10a6 6 0 0 0-6 6c0 4.5 6 11 6 11s6-6.5 6-11a6 6 0 0 0-6-6Z" fill="#ef4444" />
+        <circle cx="20" cy="16" r="2.4" fill="#fff" />
+      </svg>
+      <b>SIGAP</b>
+    </a>
+    <nav id="nav" aria-label="Navigasi utama">
+      <a href="#" data-nav="home">Beranda</a>
+      <a href="#peta" data-nav="peta">Peta</a>
+      <a href="#cara-kerja" data-nav="cara">Cara kerja</a>
+      <button id="theme" class="tbtn" type="button" title="Ganti tema terang atau gelap"><svg id="thIcon" width="18"
+          height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true"></svg><span id="thLbl"></span></button>
+    </nav>
+  </header>
+
+  <div id="views">
+
+    <div id="work">
+      <div id="dock">
+        <aside id="side" aria-live="polite">
+          <div class="sd-head">
+            <h2 id="ptitle"></h2><span id="pcount"></span><button id="dtg" class="dtg" type="button"
+              aria-expanded="false" aria-controls="rail" aria-label="Buka atau tutup panel fitur"><svg width="16"
+                height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg></button>
+          </div>
+          <nav id="rail" aria-label="Mode peta">
+            <button data-m="dealer" aria-pressed="true" title="Fitur Dealer"><svg width="22" height="22"
+                viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#ef4444" />
+                <circle cx="12" cy="10" r="2.6" fill="#fff" />
+              </svg><span>Dealer</span></button>
+            <button data-m="bengkel" aria-pressed="false" title="Fitur Bengkel"><svg width="22" height="22"
+                viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#4f8ef7" />
+                <circle cx="12" cy="10" r="2.6" fill="#fff" />
+              </svg><span>Bengkel</span></button>
+            <button data-m="radius" aria-pressed="false" title="Fitur Radius 2 km"><svg width="22" height="22"
+                viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="3.2 3" />
+                <circle cx="12" cy="12" r="3.2" fill="#facc15" />
+              </svg><span>Radius</span></button>
+          </nav>
+          <p id="hint"></p>
+          <div id="sel" hidden></div>
+          <button id="useMe" class="alt" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.5" />
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 1v3M12 20v3M1 12h3M20 12h3" />
+            </svg><span>Pakai lokasi saya sebagai pusat</span></button>
+          <div id="tools"><button id="loc" class="locbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.5" />
+                <circle cx="12" cy="12" r="8" />
+                <path d="M12 1v3M12 20v3M1 12h3M20 12h3" />
+              </svg><span>Lokasi saya</span></button><div id="qwrap"><input id="q" type="search" placeholder="Cari nama atau alamat" aria-label="Cari nama atau alamat"
+                role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" autocomplete="off"><ul id="sugg" role="listbox" aria-label="Saran alamat" hidden></ul></div><select id="sort" aria-label="Urutkan">
+              <option value="dist" hidden disabled>Jarak Terdekat Dari Pusat</option>
+              <option value="name">Urut nama</option>
+              <option value="rating">Rating tertinggi</option>
+              <option value="near" disabled>Terdekat dari saya</option>
+            </select></div>
+          <div id="chips"></div>
+          <div id="list"></div>
+        </aside>
+      </div>
+
+      <section id="stage" aria-label="Peta dealer dan bengkel">
+        <div id="map"></div>
+        <div id="ttl" class="float">Peta Dealer dan Bengkel Banjarmasin</div>
+        <div id="err" class="float" hidden></div>
+        <details id="legend" class="float" open>
+          <summary>Legenda</summary>
+          <div id="lgd"></div>
+          <div class="lg"><i class="pin sel"
+              style="margin:0 2px 0 0;width:11px;height:11px;transform:rotate(-45deg) scale(.9)"></i>Dealer terpilih
+          </div>
+          <div id="lgbk"></div>
+          <p>Kecamatan</p>
+          <div id="dlg"></div>
+          <div class="lg"><label><input type="checkbox" id="tgDist" checked> Tampilkan batas kecamatan</label></div>
+          <p id="src"></p>
+        </details>
+      </section>
+    </div>
+
+    <section id="home" aria-label="Beranda SIGAP">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">Sistem Informasi Geografis Alternatif Perdealeran</div>
+          <h1>Dealer penuh? Temukan bengkel <span class="hl">alternatif</span> dalam 2 km</h1>
+          <p class="sub">Pilih dealer Honda, Yamaha, atau Daihatsu di Kota Banjarmasin, lalu lihat bengkel terdekat
+            beserta jarak, rating, dan jam operasional.</p>
+          <div class="cta">
+            <a class="cta-main" href="#peta">Lihat Peta</a>
+            <a class="cta-ghost" href="#cara-kerja"><span><svg width="18" height="18" viewBox="0 0 18 18"
+                  aria-hidden="true">
+                  <path d="M5 3l10 6-10 6z" fill="#dc2626" />
+                </svg></span>Cara kerja</a>
+          </div>
+        </div>
+        <div class="hero-vis">
+          <svg class="blob" viewBox="0 0 520 540" aria-hidden="true">
+            <path d="M520 0V540H140C50 520 0 420 40 320S40 110 160 50 400 0 520 0Z" fill="var(--hero-blob)" />
+          </svg>
+          <div class="hv-card">
+            <svg viewBox="330 80 860 750" role="img" aria-label="Ilustrasi radius 2 km di sekitar dealer terpilih">
+              <g stroke="var(--k-edge)" stroke-width="3" stroke-linejoin="round">
+                <polygon fill="var(--k-utara)"
+                  points="512,90 545,92 600,130 720,185 800,185 935,215 870,320 815,400 800,443 740,430 710,390 680,355 640,330 560,290 520,275" />
+                <polygon fill="var(--k-timur)"
+                  points="935,215 1020,230 985,350 1055,505 1178,575 1100,700 985,775 950,690 880,590 760,555 790,530 800,470 795,443 815,400 870,320" />
+                <polygon fill="var(--k-barat)"
+                  points="520,275 560,290 640,330 680,385 710,390 705,400 550,400 548,430 575,500 620,565 655,570 655,630 630,665 520,670 470,655 390,595 430,560 500,480 520,380" />
+                <polygon fill="var(--k-tengah)"
+                  points="550,400 705,400 710,390 740,430 795,443 800,470 790,530 760,555 655,570 620,565 575,500 548,430" />
+                <polygon fill="var(--k-selatan)"
+                  points="390,595 470,655 520,670 630,665 655,630 655,570 760,555 880,590 950,690 985,775 840,822 700,760 560,700 340,645" />
+              </g>
+              <circle cx="740" cy="470" r="150" fill="#facc15" fill-opacity=".2" stroke="#d49a06" stroke-width="5"
+                stroke-dasharray="16 14" />
+              <g fill="#9bb6d9" stroke="#fff" stroke-width="3">
+                <circle cx="560" cy="500" r="9" />
+                <circle cx="930" cy="560" r="9" />
+                <circle cx="600" cy="300" r="9" />
+                <circle cx="480" cy="560" r="9" />
+              </g>
+              <g fill="#4f8ef7" stroke="#fff" stroke-width="4">
+                <circle cx="650" cy="430" r="11" />
+                <circle cx="840" cy="410" r="11" />
+                <circle cx="690" cy="560" r="11" />
+                <circle cx="800" cy="545" r="11" />
+                <circle cx="765" cy="355" r="11" />
+              </g>
+              <g fill="#ef4444" stroke="#fff" stroke-width="4">
+                <circle cx="610" cy="360" r="12" />
+                <circle cx="880" cy="330" r="12" />
+                <circle cx="975" cy="650" r="12" />
+              </g>
+              <circle cx="740" cy="470" r="34" fill="#ef4444" fill-opacity=".25" />
+              <circle cx="740" cy="470" r="17" fill="#ef4444" stroke="#fff" stroke-width="6" />
+              <text x="858" y="352" font-size="32" font-weight="700" fill="#16202a" stroke="#fff" stroke-width="8"
+                paint-order="stroke">2 km</text>
+            </svg>
+          </div>
+          <div class="hv-float hv-dealer"><small>Dealer terpilih</small><b id="hvDealer">Mulia Jaya Motor</b></div>
+          <div class="hv-float hv-res"><b id="hvName">UD. Jaya Motor</b><small id="hvMeta">1,57 km · Rating 4,9</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="n" id="sDealer">20</div>
+          <div class="l">Dealer resmi <span id="lbr" class="lbr"></span></div>
+        </div>
+        <div class="stat">
+          <div class="n" id="sBengkel">166</div>
+          <div class="l">Titik bengkel</div>
+        </div>
+        <div class="stat">
+          <div class="n">5</div>
+          <div class="l">Kecamatan</div>
+        </div>
+        <div class="stat">
+          <div class="n">2 km</div>
+          <div class="l">Radius pencarian</div>
+        </div>
+      </div>
+
+      <section class="sec">
+        <div class="eyebrow">Contoh hasil</div>
+        <h2 id="resTitle">Bengkel terdekat dari Mulia Jaya Motor</h2>
+        <div class="rgrid" id="res">
+          <article class="rc">
+            <div class="rc-bar"></div>
+            <div class="rc-body">
+              <div class="rc-top"><span>UD. Jaya Motor</span><span class="rc-km">1,57 km</span></div>
+              <div class="rc-m">Bengkel Motor</div>
+              <div class="rc-m">★ 4,9 · 08.30–16.30</div>
+            </div>
+          </article>
+          <article class="rc">
+            <div class="rc-bar"></div>
+            <div class="rc-body">
+              <div class="rc-top"><span>Delta Motor</span><span class="rc-km">1,70 km</span></div>
+              <div class="rc-m">Bengkel Motor</div>
+              <div class="rc-m">★ 4,2 · 08.00–17.00</div>
+            </div>
+          </article>
+          <article class="rc">
+            <div class="rc-bar"></div>
+            <div class="rc-body">
+              <div class="rc-top"><span>Sekawan Motor</span><span class="rc-km">1,79 km</span></div>
+              <div class="rc-m">Bengkel Motor</div>
+              <div class="rc-m">★ 4,3 · 11.00–17.00</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="sec steps" id="cara-kerja">
+        <div class="eyebrow">Cara kerja</div>
+        <h2>Tiga langkah menemukan bengkel alternatif</h2>
+        <div class="rgrid">
+          <article class="rc">
+            <div class="rc-bar" style="background:var(--red)"></div>
+            <div class="rc-body">
+              <div class="step-no" style="background:var(--red-soft);color:var(--rtext)">1</div>
+              <h3>Pilih dealer</h3>
+              <p>Buka mode Radius, lalu klik dealer Honda, Yamaha, atau Daihatsu di peta atau daftar. Bisa juga memakai
+                Lokasi saya sebagai titik pusat.</p>
+            </div>
+          </article>
+          <article class="rc">
+            <div class="rc-bar" style="background:var(--yellow)"></div>
+            <div class="rc-body">
+              <div class="step-no" style="background:var(--yellow-soft);color:var(--ytext)">2</div>
+              <h3>Lihat radius 2 km</h3>
+              <p>Lingkaran kuning menandai area 2 km dari titik pusat. Hanya bengkel di dalam lingkaran yang
+                ditampilkan.</p>
+            </div>
+          </article>
+          <article class="rc">
+            <div class="rc-bar"></div>
+            <div class="rc-body">
+              <div class="step-no" style="background:var(--sky-soft);color:var(--link)">3</div>
+              <h3>Pilih bengkel</h3>
+              <p>Bandingkan jarak, rating, dan jam operasional, lalu buka petunjuk arah di Google Maps.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <footer class="foot">SIGAP · Kelompok 10 Geoinformatika · Kota Banjarmasin</footer>
+    </section>
+
+  </div>
+
+  <script src="js/leaflet.js"></script>
+  <script src="js/leaflet.markercluster.js"></script>
+  <script>
+    /* daftar file di folder data/ (ubah nama di sini kalau berbeda; file yang tidak ada diabaikan) */
+    var DATA_FILES = ['BatasWilayah_1.js', 'Bengkel_2.js', 'Dealer_3.js'];
+    DATA_FILES.forEach(function (f) { document.write('<script src="data/' + f + '"><\/script>') });
+  </script>
+  <script>
+    (function () {
+      var RADIUS = 2000;
+      var CLUSTER_OFF_ZOOM = 15, CLUSTER_RADIUS = 40; /* mulai zoom ini titik tidak digabung lagi; radius gabung (px), makin kecil makin jarang digabung */
+      var SUMBER_DATA = 'Google Maps dan GADM (batas kecamatan)', TGL_DATA = 'November 2026';
+      var KEC = { 'Banjarmasin Barat': '#8b5cf6', 'Banjarmasin Selatan': '#3e9cfe', 'Banjarmasin Tengah': '#48f882', 'Banjarmasin Timur': '#e2dc38', 'Banjarmasin Utara': '#ef5911' };
+      var $ = function (id) { return document.getElementById(id) };
+      function esc(s) { return s == null ? '' : String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
+
+      /* Perbaikan cluster: Leaflet.markercluster memakai zoom pecahan (mis. 11.25) saat grup ditambahkan ke peta,
+         padahal level cluster berupa bilangan bulat, sehingga sebagian titik tidak tergabung pada tampilan awal.
+         Selama onAdd berjalan, zoom dibulatkan agar sama dengan perilaku setelah zoom. */
+      (function () {
+        var onAdd = L.MarkerClusterGroup.prototype.onAdd;
+        L.MarkerClusterGroup.include({
+          onAdd: function (map) {
+            var getZoom = map.getZoom;
+            map.getZoom = function () { return Math.round(getZoom.call(map)) };
+            try { onAdd.call(this, map) } finally { delete map.getZoom }
+          }
+        });
+      })();
+
+      /* ---- saran alamat: jalan, kelurahan, dan kecamatan yang diambil dari kolom Alamat ---- */
+      var PLUSCODE = /^[0-9A-Z]{4,8}\+[0-9A-Z]{2,4}$/i;
+      var ISJALAN = /^(jl|jln|jalan|gg|gang)\b/i;
+      function simp(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim() }
+      function addrKeys(addr) {
+        var parts = String(addr || '').split(',').map(function (x) { return x.trim() }).filter(function (x) { return x && !PLUSCODE.test(x) });
+        var out = [], ki = -1, i, first = parts[0] || '';
+        for (i = 0; i < parts.length; i++) { if (/^kec\./i.test(parts[i])) { ki = i; break } }
+        if (ISJALAN.test(first)) {
+          var st = first.replace(/\s+(no|nomor|km|rt|rw|blok)\b.*$/i, '').replace(/\s+\d+[a-z]?$/i, '').trim();
+          out.push({ t: 'Jalan', l: st, k: simp(st).replace(/^(jl|jln|jalan)\s+/, '').replace(/^a yani\b/, 'ahmad yani') })
+        }
+        var kel = ki > 0 ? parts[ki - 1] : '';
+        if (kel && !ISJALAN.test(kel) && !/^(rt|rw)\b/i.test(kel)) out.push({ t: 'Kelurahan', l: kel, k: simp(kel) });
+        if (ki >= 0) {
+          var kc = parts[ki].replace(/^kec\.\s*/i, '').replace(/\bTim\.?$/i, 'Timur').replace(/\bSel\.?$/i, 'Selatan').replace(/\bBar\.?$/i, 'Barat').replace(/\bUt\.?$/i, 'Utara').replace(/\bTeng\.?$/i, 'Tengah');
+          if (kc) out.push({ t: 'Kecamatan', l: kc, k: simp(kc) })
+        }
+        return out
+      }
+      function hasAddr(it) { return (it.ak || []).some(function (a) { return a.t === S.addr.t && a.k === S.addr.k }) }
+
+      /* ---- baca data GeoJSON bawaan qgis2web (file di folder data/ tidak diubah) ---- */
+      function catOf(it) {
+        var s = String(it.jenis || '').toLowerCase();
+        if (s.indexOf('motor') > -1) return 'Motor'; if (s.indexOf('mobil') > -1) return 'Mobil';
+        return it.brand === 'Daihatsu' ? 'Mobil' : 'Motor'
+      }
+      function addrOf(p) {
+        var nm = String(p['Nama Bengkel'] || p['Nama bengkel'] || '').trim(), v, k;
+        if (typeof p.Alamat === 'string' && p.Alamat.trim()) return p.Alamat.trim();
+        for (k in p) { v = p[k]; if (/alamat|address|vicinity/i.test(k) && typeof v === 'string' && v.trim() && !/^https?:/i.test(v.trim())) return v.trim() }
+        var best = '', re = /\b(jl\.?|jalan|gg\.?|gang|kec\.?|kel\.?|kota|kalimantan selatan|kalsel)\b|\b70\d{3}\b/i;
+        for (k in p) {
+          v = p[k]; if (typeof v !== 'string') continue; v = v.trim();
+          if (v.length < 12 || v === nm || /^https?:/i.test(v) || /jam|buka|tutup|link|nama|jenis|brand/i.test(k)) continue;
+          if (re.test(v) && v.length > best.length) best = v
+        }
+        return best
+      }
+      function load(json, kind, sp) {
+        var out = [];
+        ((json && json.features) || []).forEach(function (f) {
+          var g = f.geometry; if (!g) return;
+          var c = g.type === 'Point' ? g.coordinates : g.coordinates[0]; if (!c || isNaN(c[0])) return;
+          var p = f.properties || {};
+          var it = {
+            kind: kind, sp: sp, ll: L.latLng(c[1], c[0]), name: p['Nama Bengkel'] || p['Nama bengkel'] || '(tanpa nama)',
+            jenis: p.Jenis, brand: p.Brand, rating: p.Rating, n: p['Jumlah Perating'], addr: addrOf(p), link: p['Link Google Map'] || p['Link Map'], jam: String(p['Jam Operasional'] || '').trim()
+          };
+          it.cat = catOf(it); it.spr = /sparepart/i.test(it.jenis || ''); it.ak = addrKeys(it.addr); out.push(it)
+        }); return out
+      }
+      function pick(re, not) { var k = Object.keys(window).filter(function (n) { return /^json_/.test(n) && re.test(n) && !(not && not.test(n)) }).sort()[0]; return k ? window[k] : null }
+      var jDealer = pick(/dealer/i), jBengkel = pick(/bengkel/i, /tanpa/i), jTanpa = pick(/tanpa/i), jBatas = pick(/batas/i);
+      if (!(jBatas && jBatas.features && jBatas.features[0] && jBatas.features[0].properties && jBatas.features[0].properties.NAME_3)) jBatas = pick(/gadm/i) || jBatas;
+      var dealers = load(jDealer, 'dealer', false);
+      var seen = {}, bengkels = [];
+      /* bengkel yang sama ada di dua layer: yang pertama dipakai, tetapi kolom yang kosong (mis. alamat) dilengkapi dari layer kedua */
+      load(jBengkel, 'bengkel').concat(load(jTanpa, 'bengkel')).forEach(function (b) {
+        var k = b.name + '|' + b.ll.lat.toFixed(5) + '|' + b.ll.lng.toFixed(5), f = seen[k];
+        if (f) { ['addr', 'link', 'jam', 'rating', 'n'].forEach(function (p) { if (!f[p] && b[p]) f[p] = b[p] }) }
+        else { seen[k] = b; bengkels.push(b) }
+      });
+      var noAddr = bengkels.filter(function (b) { return !b.addr }).length;
+      if (noAddr) console.info('SIGAP: ' + noAddr + ' bengkel/toko tidak punya alamat di data.');
+      var hasSpr = bengkels.some(function (b) { return b.spr });
+      var brands = dealers.map(function (d) { return d.brand }).filter(function (b, i, a) { return b && a.indexOf(b) === i }).sort();
+      var miss = []; if (!jDealer) miss.push('Dealer'); if (!jBengkel) miss.push('Bengkel'); if (!jBatas) miss.push('Batas wilayah');
+
+      /* ---- peta ---- */
+      var map = L.map('map', { zoomControl: false, maxZoom: 19, minZoom: 10, zoomSnap: .25, wheelPxPerZoomLevel: 90 });
+      L.control.zoom({ position: 'topleft' }).addTo(map);
+      map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+      map.attributionControl.addAttribution('Batas wilayah &copy; GADM');
+      var GADM = jBatas;
+      /* warna basemap buatan untuk tiap tema */
+      var TH = {
+        light: { land: '#f6f9fb', edge: '#b9c8d6', kedge: '#8fa3b5', kfill: .3, road: '#fff', roadCase: '#d3dde6', water: '#cfe3f4', waterEdge: '#bcd6ec' },
+        dark: { land: '#1b232b', edge: '#2f3943', kedge: '#46515c', kfill: .3, road: '#2f3943', roadCase: '#12181e', water: '#0e2230', waterEdge: '#143044' }
+      };
+      var themeName = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+      function kecStyle(f) { var c = KEC[f.properties.NAME_3] || '#888', t = TH[themeName]; return { color: t.kedge, weight: 1, fillColor: c, fillOpacity: t.kfill } }
+      /* basemap buatan sendiri (gaya terang ala Positron) dari data lokal, tanpa tile dari luar */
+      var baseLayer = L.geoJson(GADM, { interactive: false, style: { weight: 1.2, fillOpacity: 1 } }).addTo(map);
+      /* opsional: layer jalan dan sungai otomatis ikut kalau ada variabel json_Jalan* / json_Sungai* di folder data/ */
+      var extras = [];
+      Object.keys(window).filter(function (n) { return /^json_(jalan|sungai)/i.test(n) }).sort().forEach(function (n) {
+        var water = /sungai/i.test(n), g = window[n];
+        if (!water) extras.push({ role: 'case', l: L.geoJson(g, { interactive: false }).addTo(map) });
+        extras.push({ role: water ? 'water' : 'road', l: L.geoJson(g, { interactive: false }).addTo(map) })
+      });
+      function extraStyle(role, c) {
+        return function (f) {
+          var poly = f.geometry && /Polygon/.test(f.geometry.type);
+          if (role === 'case') return { color: c.roadCase, weight: 4, opacity: 1, lineCap: 'round' };
+          if (role === 'road') return { color: c.road, weight: 2.2, opacity: 1, lineCap: 'round' };
+          return poly ? { color: c.waterEdge, weight: 1, fillColor: c.water, fillOpacity: 1 } : { color: c.water, weight: 5, opacity: 1, lineCap: 'round' }
+        }
+      }
+      var kec = L.geoJson(GADM, {
+        style: kecStyle,
+        onEachFeature: function (f, l) { l.bindTooltip(esc(f.properties.NAME_3), { permanent: true, direction: 'center', className: 'kl' }) }
+      }).addTo(map);
+      map.on('zoomend', function () { map.getContainer().classList.toggle('nolbl', map.getZoom() > 15) });
+      /* ---- tema terang / gelap ---- */
+      var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+      var MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+      function applyTheme(t, save) {
+        themeName = t; var c = TH[t];
+        document.documentElement.dataset.theme = t;
+        baseLayer.setStyle({ color: c.edge, fillColor: c.land });
+        extras.forEach(function (e) { e.l.setStyle(extraStyle(e.role, c)) });
+        kec.setStyle(kecStyle);
+        $('thIcon').innerHTML = t === 'dark' ? SUN : MOON; $('thLbl').textContent = t === 'dark' ? 'Mode terang' : 'Mode gelap';
+        $('theme').setAttribute('aria-label', t === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap');
+        if (save) try { localStorage.setItem('theme', t) } catch (e) { }
+      }
+      function toggleTheme() { applyTheme(themeName === 'dark' ? 'light' : 'dark', true) }
+      $('theme').onclick = toggleTheme;
+      applyTheme(themeName, false);
+      $('dlg').innerHTML = Object.keys(KEC).map(function (k) { return '<div class="lg"><i class="sw" style="background:' + KEC[k] + ';opacity:.7"></i>' + k + '</div>' }).join('');
+      $('tgDist').onchange = function () { this.checked ? map.addLayer(kec) : map.removeLayer(kec) };
+
+      var MQ = window.matchMedia('(max-width:860px)'), SH = 0, sheetState = 'half';
+      function snaps() { var H = $('work').clientHeight || innerHeight - 60; return { peek: ($('side').querySelector('.sd-head').offsetHeight || 52), half: Math.round(H * .5), full: Math.round(H * .9) } }
+      function setSheet(st) {
+        var w = $('work'); if (!MQ.matches) { SH = 0; w.style.removeProperty('--sh'); return }
+        sheetState = st; SH = snaps()[st]; if (st === 'peek') $('side').scrollTop = 0; w.style.setProperty('--sh', SH + 'px'); $('side').dataset.state = st
+      }
+      (function () {
+        var h = $('side').querySelector('.sd-head'), w = $('work'), y0 = null, h0 = 0, t0 = 0, moved = false;
+        h.addEventListener('pointerdown', function (e) { if (!MQ.matches) return; y0 = e.clientY; h0 = SH; t0 = e.timeStamp; moved = false; try { h.setPointerCapture(e.pointerId) } catch (_) { } w.classList.add('drag') });
+        h.addEventListener('pointermove', function (e) { if (y0 == null) return; var dy = y0 - e.clientY; if (Math.abs(dy) > 5) moved = true; var s = snaps(); SH = Math.max(s.peek, Math.min(s.full, h0 + dy)); w.style.setProperty('--sh', SH + 'px') });
+        function end(e) {
+          if (y0 == null) return; w.classList.remove('drag'); var s = snaps(), v = (y0 - e.clientY) / Math.max(1, e.timeStamp - t0); y0 = null;
+          if (!moved) { setSheet(sheetState === 'peek' ? 'half' : 'peek'); return }
+          var tgt = SH + v * 180, best = 'half', bd = 1e9;['peek', 'half', 'full'].forEach(function (k) { var d = Math.abs(s[k] - tgt); if (d < bd) { bd = d; best = k } }); setSheet(best)
+        }
+        h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end)
+      })();
+      setSheet('half');
+      if (MQ.addEventListener) MQ.addEventListener('change', function () { setSheet(sheetState) }); else MQ.addListener(function () { setSheet(sheetState) });
+      window.addEventListener('resize', function () { setSheet(sheetState) });
+      function pad() { return innerWidth > 860 ? { paddingTopLeft: [260, 60], paddingBottomRight: [30, 30] } : { paddingTopLeft: [135, 20], paddingBottomRight: [20, SH + 12] } }
+      function hpad() { return innerWidth > 860 ? { paddingTopLeft: [40, 50], paddingBottomRight: [40, 30] } : { paddingTopLeft: [36, 20], paddingBottomRight: [16, SH + 10] } }
+      function home(fly) { var b = kec.getBounds(); if (!b.isValid()) map.setView([-3.32, 114.59], 12); else if (fly) map.flyToBounds(b, L.extend({ duration: .9, easeLinearity: .25 }, hpad())); else map.fitBounds(b, hpad()) }
+      /* batas geser dan zoom-out: titik tengah area peta yang terlihat harus tetap di dalam Kota Banjarmasin (+ margin) */
+      var CITY = kec.getBounds();
+      function sheetPx() { return MQ.matches ? SH : 0 }
+      function limitView() {
+        var sz = map.getSize(); if (!sz.x || !sz.y || !CITY.isValid()) return;
+        map.setMinZoom(Math.max(10, map.getBoundsZoom(CITY.pad(.25), false, L.point(0, MQ.matches ? snaps().half : 0))))
+      }
+      function keepInView() {
+        var sz = map.getSize(); if (!sz.x || !sz.y || !CITY.isValid()) return;
+        var lim = CITY.pad(.1), vis = L.point(sz.x / 2, (sz.y - sheetPx()) / 2), c = map.containerPointToLatLng(vis);
+        if (lim.contains(c)) return;
+        var t = L.latLng(Math.min(Math.max(c.lat, lim.getSouth()), lim.getNorth()), Math.min(Math.max(c.lng, lim.getWest()), lim.getEast()));
+        var off = map.latLngToContainerPoint(t).subtract(vis);
+        if (Math.abs(off.x) < 2 && Math.abs(off.y) < 2) return; /* koreksi sub-piksel: abaikan agar tidak memicu moveend berulang */
+        map.panBy(off, { duration: .4, easeLinearity: .3 })
+      }
+      map.on('resize', limitView); map.on('moveend', keepInView);
+      home();
+
+      /* ---- state ---- */
+      var S = { mode: 'dealer', cat: 'all', sp: 'all', br: 'all', r: 'all', q: '', addr: null, sort: 'name', sel: null, circle: null }, grp = null, cur = [], me = null, meLayer = null;
+      var TITLE = { dealer: 'Dealer', bengkel: 'Bengkel', radius: 'Dealer Dan Bengkel Radius 2 Km' };
+
+      var BRAND_ICON = {
+        'Honda': 'markers/honda.jpeg',
+        'Yamaha': 'markers/yamaha.png',
+        'Daihatsu': 'markers/daihatsu.jpeg'
+      };
+      var BENGKEL_ICON = {
+        'Motor': 'markers/motor.jpeg',
+        'Mobil': 'markers/mobil.png',
+        'Mobil Sparepart': 'markers/sparepart.png'
+      };
+      window.imgFail = function (el) { var i = document.createElement('i'); i.className = el.dataset.f || 'pin'; el.replaceWith(i) };
+      function icon(it, st) {
+        if (it.kind === 'dealer') {
+          var src = BRAND_ICON[it.brand];
+          if (src && st !== 'sel') return L.divIcon({ className: '', html: '<img class="bi ' + st + '" src="' + src + '" alt="" onerror="imgFail(this)">', iconSize: [26, 26], iconAnchor: [13, 13] });
+          return L.divIcon({ className: '', html: '<i class="pin ' + st + '"></i>', iconSize: [24, 24], iconAnchor: [12, 25] });
+        }
+        var dc = 'dot ' + (it.spr ? 'spr' : 'sp') + (it.cat === 'Motor' ? ' mtr' : ''), bi = BENGKEL_ICON[it.cat + (it.spr ? ' Sparepart' : '')];
+        if (bi) return L.divIcon({ className: '', html: '<img class="bi sm" src="' + bi + '" alt="" data-f="' + dc + '" onerror="imgFail(this)">', iconSize: [22, 22], iconAnchor: [11, 11] });
+        return L.divIcon({ className: '', html: '<i class="' + dc + '"></i>', iconSize: [20, 20], iconAnchor: [10, 10] })
+      }
+      function km(m) { return (m / 1000).toFixed(2) + ' km' }
+      function rate(it) { var r = parseFloat(it.rating); return isFinite(r) ? '\u2605 ' + r.toFixed(1) + (it.n != null ? ' (' + esc(it.n) + ' ulasan)' : '') : '' }
+      function sub(it) { if (it.kind === 'me') return 'Titik pusat radius'; return it.kind === 'dealer' ? ('Dealer ' + (it.brand || it.cat)) : (it.spr ? it.cat + ' Sparepart' : 'Bengkel ' + it.cat) }
+      var DAYS = /senin|selasa|rabu|kamis|jum'?at|sabtu|minggu|ahad/i;
+      function jamHtml(it) {
+        var t = String(it.jam || '').replace(/\r/g, '').trim(); if (!t) return '';
+        var rows;
+        if (it.kind === 'dealer' || DAYS.test(t)) {
+          t = t.replace(/\s*[;|]\s*/g, '\n').replace(/([\d,.)])\s*(?=(?:Minggu|Ahad)\b)/gi, '$1\n');
+          rows = t.split(/\n+/).map(function (l) { l = l.trim().replace(/[,;]\s*$/, ''); var m = l.match(/^([^:]+?)\s*:\s*(.+)$/); return m ? [m[1], m[2]] : [null, l] }).filter(function (r) { return r[1] });
+        } else rows = [['Senin - Sabtu', t], ['Minggu', 'Libur']];
+        return '<div class="jam"><span class="jh">Jam operasional</span><div class="g">' + rows.map(function (r) { return r[0] ? '<span>' + esc(r[0]) + ':</span><span>' + esc(r[1]) + '</span>' : '<span class="one">' + esc(r[1]) + '</span>' }).join('') + '</div></div>'
+      }
+      function popup(it) {
+        var h = '<div class="pp"><b>' + esc(it.name) + '</b><div class="sub">' + esc(sub(it)) + '</div>';
+        var r = rate(it); if (r) h += '<p>' + r + '</p>';
+        h += jamHtml(it);
+        if (it.dist != null && S.mode === 'radius' && it.kind === 'bengkel') h += '<p>' + km(it.dist) + ' dari dealer terpilih</p>';
+        if (it.addr) h += '<p>' + esc(it.addr) + '</p>';
+        if (/^https?:\/\//i.test(it.link || '')) h += '<p><a href="' + esc(it.link) + '" target="_blank" rel="noopener">Buka di Google Maps</a></p>';
+        h += '<p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=' + it.ll.lat + ',' + it.ll.lng + '" target="_blank" rel="noopener">Petunjuk arah</a></p>';
+        if (it === S.sel) h += '<button class="btn" onclick="resetRadius()">Reset / Pilih Dealer Lain</button>';
+        return h + '</div>'
+      }
+
+      /* ---- data aktif menurut mode & filter ---- */
+      function baseSet() {
+        if (S.mode === 'bengkel') return bengkels;
+        if (S.mode === 'radius' && S.sel) return bengkels.filter(function (b) { return b.dist <= RADIUS });
+        return dealers
+      }
+      function flt(base, cat, sp, br) {
+        br = br || S.br; var q = S.q.trim().toLowerCase(); return base.filter(function (it) {
+          return (cat === 'all' || it.cat === cat) && (it.kind !== 'dealer' || br === 'all' || it.brand === br) && (it.kind === 'dealer' || sp === 'all' || (sp === 'spr') === it.spr)
+            && (S.r === 'all' || parseFloat(it.rating) >= 4) && (!S.addr || hasAddr(it)) && (!q || (it.name + ' ' + (it.addr || '') + ' ' + (it.brand || '')).toLowerCase().indexOf(q) > -1)
+        })
+      }
+      function sorter() {
+        var rs = S.sel && S.mode === 'radius';
+        if (S.sort === 'dist' && !rs) S.sort = 'name';
+        if (S.sort === 'dist') return function (a, b) { return a.dist - b.dist };
+        if (S.sort === 'rating') return function (a, b) { return (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0) || byName(a, b) };
+        if (S.sort === 'near' && me) return function (a, b) { return me.distanceTo(a.ll) - me.distanceTo(b.ll) };
+        return byName
+      }
+      function byName(a, b) { return a.name.localeCompare(b.name) }
+
+      function draw() {
+        if (grp) map.removeLayer(grp);
+        if (S.circle) { map.removeLayer(S.circle); S.circle = null }
+        var list = flt(baseSet(), S.cat, S.sp).sort(sorter());
+        cur = list;
+        var show = (S.mode === 'radius' && S.sel) ? list.concat(dealers) : list;
+        grp = S.mode === 'bengkel' ? L.markerClusterGroup({
+          showCoverageOnHover: false, maxClusterRadius: CLUSTER_RADIUS, disableClusteringAtZoom: CLUSTER_OFF_ZOOM, spiderfyOnMaxZoom: false,
+          iconCreateFunction: function (c) { return L.divIcon({ html: '<b>' + c.getChildCount() + '</b>', className: 'mc', iconSize: [34, 34] }) }
+        }) : L.layerGroup();
+        show.forEach(function (it) {
+          var st = ''; if (it.kind === 'dealer' && S.mode === 'radius') st = it === S.sel ? 'sel' : (S.sel ? 'dim' : '');
+          var mk = L.marker(it.ll, { icon: icon(it, st), zIndexOffset: st === 'sel' ? 1000 : 0, riseOnHover: true }); it.m = mk;
+          if (S.mode === 'radius' && it.kind === 'dealer' && it !== S.sel) {
+            mk.bindTooltip(esc(it.name), { direction: 'top', offset: [0, -24] }); mk.on('click', function () { select(it) })
+          } else mk.bindPopup(popup(it), { maxWidth: 270 });
+          grp.addLayer(mk)
+        });
+        grp.addTo(map);
+        if (S.sel && S.mode === 'radius') {
+          S.circle = L.circle(S.sel.ll, { radius: RADIUS, color: '#d49a06', weight: 2.5, dashArray: '7 7', fillColor: '#facc15', fillOpacity: .12, interactive: false, className: 'radius-circle' }).addTo(map)
+        }
+        panel()
+      }
+
+      function panel() {
+        var radiusSel = S.mode === 'radius' && S.sel, showSp = S.mode === 'bengkel' || radiusSel;
+        $('ptitle').textContent = radiusSel ? 'Bengkel Radius 2 Km' : TITLE[S.mode];
+        var od = $('sort').querySelector('[value=dist]'); od.hidden = od.disabled = !radiusSel; od.textContent = 'Jarak Terdekat Dari Pusat'; var on = $('sort').querySelector('[value=near]'); on.hidden = radiusSel;
+        $('sort').value = S.sort;
+        $('pcount').textContent = cur.length + ' lokasi';
+        var hint = $('hint'), sel = $('sel');
+        hint.hidden = !(S.mode === 'radius' && !S.sel); $('useMe').hidden = !(S.mode === 'radius' && !(S.sel && S.sel.kind === 'me'));
+        hint.textContent = 'Pilih satu dealer dari peta atau daftar ini untuk melihat bengkel dalam radius 2 km.';
+        sel.hidden = !radiusSel;
+        if (radiusSel) sel.innerHTML = '<small>' + (S.sel.kind === 'me' ? 'Pusat radius' : 'Dealer terpilih') + '</small><b>' + esc(S.sel.name) + '</b><span>' + esc(sub(S.sel)) + '</span>' + '<button class="btn2" id="rst">' + (S.sel.kind === 'me' ? 'Pilih dealer' : 'Pilih dealer lain') + '</button>';
+        var base = baseSet();
+        function chip(k, v, label, n) { return '<button class="chip" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (S[k] === v) + '">' + label + '<i>' + n + '</i></button>' }
+        var dl = base === dealers;
+        var h = dl ? '<div class="grp">' + chip('br', 'all', 'Semua', flt(base, S.cat, S.sp, 'all').length) + brands.map(function (b) { return chip('br', b, esc(b), flt(base, S.cat, S.sp, b).length) }).join('') + '</div>'
+          : '<div class="grp">' + chip('cat', 'all', 'Semua', flt(base, 'all', S.sp).length) + chip('cat', 'Mobil', 'Mobil', flt(base, 'Mobil', S.sp).length) + chip('cat', 'Motor', 'Motor', flt(base, 'Motor', S.sp).length) + '</div>';
+        var r0 = S.r; S.r = '4'; var n4 = flt(base, S.cat, S.sp).length; S.r = r0;
+        h = h.slice(0, -6) + chip('r', '4', '\u2605 4,0 ke atas', n4) + '</div>';
+        if (showSp && hasSpr) h += '<div class="grp">' + chip('sp', 'all', 'Semua', flt(base, S.cat, 'all').length) + chip('sp', 'bengkel', 'Bengkel', flt(base, S.cat, 'bengkel').length) + chip('sp', 'spr', 'Toko sparepart', flt(base, S.cat, 'spr').length) + '</div>';
+        $('chips').innerHTML = h;
+        $('list').innerHTML = cur.length ? cur.map(function (it, i) {
+          var r = rate(it), dd = radiusSel ? it.dist : (me ? me.distanceTo(it.ll) : null), m = it.kind === 'dealer' ? (it.brand || it.cat) : sub(it);
+          return '<button class="card" data-i="' + i + '"><span class="top"><span class="nm">' + esc(it.name) + '</span>' + (dd != null ? '<span class="km">' + km(dd) + '</span>' : '') + '</span><span class="mt">' + esc(m) + (r ? '  ' + r : '') + '</span>' + '</button>'
+        }).join('')
+          : '<div class="empty">' + (radiusSel ? 'Tidak ada bengkel dalam radius 2 km dengan filter ini.' : 'Tidak ada data dengan filter ini.') + '</div>'
+      }
+
+      /* ---- aksi ---- */
+      function select(d) {
+        S.sel = d; S.sort = 'dist'; S.cat = 'all'; S.sp = 'all'; S.br = 'all'; S.r = 'all'; clearSearch();
+        bengkels.forEach(function (b) { b.dist = d.ll.distanceTo(b.ll) });
+        map.closePopup(); draw();
+        var done = false, open = function () { if (done) return; done = true; if (d.m) d.m.openPopup() };
+        map.once('moveend', open); setTimeout(open, 1400);
+        map.flyToBounds(S.circle.getBounds(), L.extend({ duration: 1.1, easeLinearity: .25 }, pad()))
+      }
+      function reset() { S.sel = null; if (S.sort === 'dist') S.sort = 'name'; S.cat = 'all'; S.sp = 'all'; S.br = 'all'; S.r = 'all'; map.closePopup(); draw(); home(true) }
+      window.resetRadius = reset;
+      function setMode(m) {
+        S.mode = m; S.cat = 'all'; S.sp = 'all'; S.br = 'all'; S.r = 'all'; clearSearch(); S.sel = null; map.closePopup();
+        document.body.dataset.mode = m;
+        document.querySelectorAll('#rail button[data-m]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === m) });
+        draw(); home(true)
+      }
+      function focusIt(it) {
+        if (S.mode === 'radius' && it.kind === 'dealer' && it !== S.sel) { select(it); return }
+        var open = function () { it.m.openPopup() };
+        if (grp.zoomToShowLayer) { map.flyTo(it.ll, Math.max(map.getZoom(), 17), { duration: .8, easeLinearity: .25 }); grp.zoomToShowLayer(it.m, open) }
+        else { map.once('moveend', open); map.flyTo(it.ll, Math.max(map.getZoom(), 16), { duration: .8, easeLinearity: .25 }) }
+      }
+
+      document.querySelectorAll('#rail button[data-m]').forEach(function (b) { b.onclick = function () { setMode(b.dataset.m) } });
+      $('chips').onclick = function (e) { var b = e.target.closest('.chip'); if (!b) return; var k = b.dataset.k, v = b.dataset.v; S[k] = (k === 'r' && S.r === v) ? 'all' : v; map.closePopup(); draw() };
+      $('list').onclick = function (e) { var c = e.target.closest('.card'); if (c) { if (MQ.matches) setSheet('peek'); focusIt(cur[+c.dataset.i]) } };
+      $('sel').onclick = function (e) { if (e.target.id === 'rst') reset() };
+
+      function say(t) { var e = $('err'); e.hidden = !t; e.textContent = t || '' }
+      function locate(cb) {
+        if (!navigator.geolocation) { say('Browser tidak mendukung lokasi.'); return }
+        say('Mencari lokasi...');
+        navigator.geolocation.getCurrentPosition(function (p) {
+          var ll = L.latLng(p.coords.latitude, p.coords.longitude);
+          if (!kec.getBounds().pad(.3).contains(ll)) { me = null; say('Lokasi kamu berada di luar area peta Banjarmasin.'); return }
+          me = ll; if (meLayer) map.removeLayer(meLayer);
+          meLayer = L.marker(me, { icon: L.divIcon({ className: '', html: '<i class="me"></i>', iconSize: [20, 20], iconAnchor: [10, 10] }), interactive: false, zIndexOffset: 500 }).addTo(map);
+          $('sort').querySelector('[value=near]').disabled = false; say(''); $('loc').querySelector('span').textContent = 'Perbarui lokasi saya'; cb()
+        }, function () { say('Lokasi tidak bisa diakses. Izinkan akses lokasi, dan buka peta lewat HTTPS atau localhost.') }, { enableHighAccuracy: true, timeout: 10000 })
+      }
+      $('loc').onclick = function () { locate(function () { S.sort = (S.sel && S.mode === 'radius') ? 'dist' : 'near'; $('sort').value = S.sort; map.flyTo(me, 15, { duration: .6 }); draw() }) };
+      $('useMe').onclick = function () { if (MQ.matches) setSheet('peek'); var go = function () { select({ kind: 'me', name: 'Lokasi saya', ll: me, addr: '', m: null }) }; me ? go() : locate(go) };
+      $('sort').onchange = function () { S.sort = this.value; draw() };
+      var qt, sugItems = [], sugIdx = -1;
+      function clearSearch() { S.q = ''; S.addr = null; $('q').value = ''; hideSug() }
+      function hideSug() { $('sugg').hidden = true; $('q').setAttribute('aria-expanded', 'false'); $('q').removeAttribute('aria-activedescendant'); sugIdx = -1 }
+      function sugList(q) {
+        var qs = simp(q); if (!qs) return [];
+        var agg = {}, res = [];
+        baseSet().forEach(function (it) {
+          (it.ak || []).forEach(function (a) {
+            var id = a.t + '|' + a.k, g = agg[id] || (agg[id] = { t: a.t, k: a.k, n: 0, labels: {} });
+            g.n++; g.labels[a.l] = (g.labels[a.l] || 0) + 1
+          })
+        });
+        Object.keys(agg).forEach(function (id) {
+          var g = agg[id], best = null, bestR = 9, bestO = 9, bestN = -1;
+          function rk(x) { return x.indexOf(qs) === 0 ? 0 : (x.indexOf(' ' + qs) > -1 ? 1 : (x.indexOf(qs) > -1 ? 2 : 9)) }
+          Object.keys(g.labels).forEach(function (lab) {
+            var full = simp(lab), bare = full.replace(/^(jl|jln|jalan)\s+/, ''), ro = Math.min(rk(bare), rk(full)), r = Math.min(ro, rk(g.k));
+            if (r < bestR || (r === bestR && (ro < bestO || (ro === bestO && g.labels[lab] > bestN)))) { best = lab; bestR = r; bestO = ro; bestN = g.labels[lab] }
+          });
+          if (bestR < 9) res.push({ t: g.t, k: g.k, l: best, n: g.n, rank: bestR })
+        });
+        res.sort(function (a, b) { return a.rank - b.rank || (a.t === 'Jalan' ? 0 : 1) - (b.t === 'Jalan' ? 0 : 1) || b.n - a.n || a.l.localeCompare(b.l) });
+        return res.slice(0, 8)
+      }
+      function showSug(v) {
+        var box = $('sugg'), raw = v.trim(); sugItems = raw ? sugList(v) : []; sugIdx = -1;
+        if (!sugItems.length) { hideSug(); return }
+        box.innerHTML = sugItems.map(function (s, i) {
+          var at = s.l.toLowerCase().indexOf(raw.toLowerCase()), lab = at < 0 ? esc(s.l) : esc(s.l.slice(0, at)) + '<mark>' + esc(s.l.slice(at, at + raw.length)) + '</mark>' + esc(s.l.slice(at + raw.length));
+          return '<li role="option" id="sg' + i + '" data-i="' + i + '"><span class="sg-l">' + lab + '</span><span class="sg-m">' + s.t + ' \u00b7 ' + s.n + ' lokasi</span></li>'
+        }).join('');
+        box.hidden = false; $('q').setAttribute('aria-expanded', 'true')
+      }
+      function markSug(i) {
+        sugIdx = i; var kids = $('sugg').children;
+        for (var k = 0; k < kids.length; k++) kids[k].classList.toggle('on', k === i);
+        if (i >= 0) { $('q').setAttribute('aria-activedescendant', 'sg' + i); kids[i].scrollIntoView({ block: 'nearest' }) } else $('q').removeAttribute('aria-activedescendant')
+      }
+      function pickSug(i) {
+        var s = sugItems[i]; if (!s) return;
+        S.addr = { t: s.t, k: s.k }; S.q = ''; $('q').value = s.l; clearTimeout(qt); hideSug(); map.closePopup(); draw()
+      }
+      $('q').oninput = function () {
+        var v = this.value; S.addr = null; showSug(v);
+        clearTimeout(qt); qt = setTimeout(function () { S.q = v; draw() }, 180)
+      };
+      $('q').onkeydown = function (e) {
+        if ($('sugg').hidden) return;
+        var n = sugItems.length;
+        if (e.key === 'ArrowDown') { e.preventDefault(); markSug((sugIdx + 1) % n) }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); markSug(sugIdx <= 0 ? n - 1 : sugIdx - 1) }
+        else if (e.key === 'Enter' && sugIdx >= 0) { e.preventDefault(); pickSug(sugIdx) }
+        else if (e.key === 'Escape') { hideSug() }
+      };
+      $('q').onfocus = function () { if (this.value.trim() && !S.addr) showSug(this.value) };
+      $('q').onblur = hideSug;
+      $('sugg').onmousedown = function (e) { var li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); pickSug(+li.dataset.i) } };
+      $('lgd').innerHTML = '<p>Dealer</p>' + Object.keys(BRAND_ICON).map(function (b) { return '<div class="lg"><img class="bi" style="width:20px;height:20px;border-width:1px" src="' + BRAND_ICON[b] + '" alt="" onerror="this.remove()">' + esc(b) + '</div>' }).join('');
+      var LBL = { 'Motor': 'Bengkel motor', 'Mobil': 'Bengkel mobil', 'Mobil Sparepart': 'Toko sparepart', 'Motor Sparepart': 'Toko sparepart motor' };
+      $('lgbk').innerHTML = Object.keys(BENGKEL_ICON).map(function (k) { return '<div class="lg"><img class="bi" style="width:20px;height:20px;border-width:1px" src="' + BENGKEL_ICON[k] + '" alt="" onerror="this.remove()">' + (LBL[k] || k) + '</div>' }).join('');
+      $('src').textContent = 'Sumber data: ' + SUMBER_DATA + '. Diperbarui: ' + TGL_DATA + '.';
+      if (miss.length) say('Data gagal dimuat: ' + miss.join(', ') + '. Pastikan folder data/ lengkap dan buka peta lewat server.');
+      /* ---- landing page: #peta = tampilan peta, selain itu = beranda ---- */
+      $('lbr').innerHTML = Object.keys(BRAND_ICON).map(function (b) { return '<img src="' + BRAND_ICON[b] + '" alt="' + esc(b) + '" title="' + esc(b) + '" onerror="this.remove()">' }).join('');
+      function navSync() {
+        var h = location.hash, cur = h === '#peta' ? 'peta' : (h === '#cara-kerja' ? 'cara' : 'home');
+        document.querySelectorAll('#nav a[data-nav]').forEach(function (a) { if (a.dataset.nav === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') })
+      }
+      function fmtJam(it) { var t = String(it.jam || '').trim(); return (t && t.length <= 24 && !DAYS.test(t) && t.indexOf('\n') < 0) ? t.replace(/\s*-\s*/, '\u2013') : '' }
+      function sample() {
+        if (dealers.length) $('sDealer').textContent = dealers.length;
+        if (bengkels.length) $('sBengkel').textContent = bengkels.length;
+        var best = null;
+        for (var i = 0; i < dealers.length && !best; i++) {
+          var d = dealers[i];
+          var near = bengkels.filter(function (b) { return !b.spr }).map(function (b) { return { b: b, d: d.ll.distanceTo(b.ll) } }).filter(function (x) { return x.d <= RADIUS }).sort(function (a, b) { return a.d - b.d });
+          if (near.length >= 3) best = { d: d, n: near.slice(0, 3) }
+        }
+        if (!best) return;
+        $('resTitle').textContent = 'Bengkel terdekat dari ' + best.d.name;
+        $('hvDealer').textContent = best.d.name;
+        function meta(x) { var r = parseFloat(x.b.rating), j = fmtJam(x.b); return (isFinite(r) ? '\u2605 ' + r.toFixed(1) : '') + (j ? (isFinite(r) ? ' \u00b7 ' : '') + j : '') }
+        $('res').innerHTML = best.n.map(function (x) {
+          var m = meta(x);
+          return '<article class="rc"><div class="rc-bar"></div><div class="rc-body"><div class="rc-top"><span>' + esc(x.b.name) + '</span><span class="rc-km">' + km(x.d) + '</span></div><div class="rc-m">Bengkel ' + esc(x.b.cat) + '</div>' + (m ? '<div class="rc-m">' + m + '</div>' : '') + '</div></article>'
+        }).join('');
+        var f = best.n[0], fm = meta(f); $('hvName').textContent = f.b.name; $('hvMeta').textContent = km(f.d) + (fm ? ' \u00b7 ' + fm : '')
+      }
+      function sync() {
+        var m = location.hash === '#peta'; document.documentElement.classList.toggle('in-map', m);
+        var w = $('work'); if (w) w.inert = !m;
+        $('home').inert = m; navSync(); if (!m && (location.hash === '' || location.hash === '#')) scrollHome(); if (m) setTimeout(function () { map.invalidateSize(); limitView(); if (!sync.fit) { sync.fit = 1; home(false) } }, 60)
+      }
+      function scrollHome() { var h = $('home'); if (h) h.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }) }
+      document.querySelectorAll('a[href="#"]').forEach(function (a) {
+        a.addEventListener('click', function (e) { if (location.hash === '' || location.hash === '#') { e.preventDefault(); scrollHome() } })
+      });
+      window.addEventListener('hashchange', sync); sync(); sample();
+      /* ---- jam operasional dari data/jam_operasional.csv (opsional, tanpa ekspor ulang QGIS) ---- */
+      var JAM_FILE = 'data/jam_operasional.csv';
+      function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim() }
+      function parseCSV(t) {
+        t = t.replace(/^\uFEFF/, ''); var d = (t.split('\n')[0].indexOf(';') > -1) ? ';' : ',', rows = [], row = [], f = '', q = false;
+        for (var i = 0; i < t.length; i++) {
+          var c = t[i];
+          if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++ } else q = false } else f += c }
+          else if (c === '"') q = true;
+          else if (c === d) { row.push(f); f = '' }
+          else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); f = ''; rows.push(row); row = [] }
+          else f += c
+        }
+        if (f || row.length) { row.push(f); rows.push(row) } return rows
+      }
+      function loadJam() {
+        if (typeof fetch !== 'function') return;
+        fetch(JAM_FILE, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : '' }).then(function (t) {
+          if (!t) return; var rows = parseCSV(t), h = rows.shift().map(norm), ni = h.indexOf('nama'), ji = h.indexOf('jam');
+          if (ni < 0 || ji < 0) { say('jam_operasional.csv harus punya kolom Nama dan Jam.'); return }
+          var m = {}; rows.forEach(function (r) { if (r[ni] && r[ji] && r[ji].trim()) m[norm(r[ni])] = r[ji].trim() });
+          dealers.concat(bengkels).forEach(function (it) { it.jam = m[norm(it.name)] || it.jam || '' }); draw(); sample()
+        }).catch(function () { })
+      }
+      loadJam();
+      /* buka index.html?template untuk mengunduh daftar nama sebagai template CSV */
+      if (/[?&]template\b/.test(location.search)) {
+        var seenN = {}, rowsT = ['Nama;Jenis;Jam'];
+        dealers.concat(bengkels).forEach(function (it) {
+          var k = norm(it.name); if (seenN[k]) return; seenN[k] = 1;
+          rowsT.push('"' + it.name.replace(/"/g, '""') + '";' + (it.kind === 'dealer' ? 'Dealer' : sub(it)) + ';')
+        });
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + rowsT.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'jam_operasional.csv'; document.body.appendChild(a); a.click(); a.remove()
+      }
+      draw();
+    })();
+  </script>
+</body>
+
+</html>

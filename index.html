@@ -764,6 +764,7 @@
       animation: ping 1.8s ease-out 3
     }
 
+    .leaflet-marker-icon.bi,
     .bi {
       display: block;
       width: 26px;
@@ -773,7 +774,12 @@
       background: #fff;
       border: 2px solid #fff;
       box-sizing: border-box;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, .28)
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .28);
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: translateZ(0)
     }
 
     .bi.dim {
@@ -2106,14 +2112,14 @@
       var TITLE = { dealer: 'Dealer', bengkel: 'Bengkel', radius: 'Dealer Dan Bengkel Radius 2 Km' };
 
       var BRAND_ICON = {
-        'Honda': 'markers/honda.jpeg',
-        'Yamaha': 'markers/yamaha.png',
-        'Daihatsu': 'markers/daihatsu.jpeg'
+        'Honda': 'markers/honda.jpeg?v=2',
+        'Yamaha': 'markers/yamaha.png?v=2',
+        'Daihatsu': 'markers/daihatsu.jpeg?v=2'
       };
       var BENGKEL_ICON = {
-        'Motor': 'markers/motor.jpeg',
-        'Mobil': 'markers/mobil.png',
-        'Mobil Sparepart': 'markers/sparepart.png'
+        'Motor': 'markers/motor.jpeg?v=2',
+        'Mobil': 'markers/mobil.png?v=2',
+        'Mobil Sparepart': 'markers/sparepart.png?v=2'
       };
 
       /* Cache objek L.icon & L.divIcon di luar loop agar gambar tidak dibuat/di-load berulang */

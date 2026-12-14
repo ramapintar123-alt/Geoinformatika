@@ -110,7 +110,7 @@ a{color:inherit}
 .pin.dim{opacity:.55;transform:rotate(-45deg) scale(.85)}
 .pin.sel{background:var(--yellow);border-color:#1b1500;width:16px;height:16px;margin:2px;position:relative}
 .pin.sel::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #d49a06;animation:ping 1.8s ease-out 3}
-.bi{display:block;width:26px;height:26px;object-fit:cover;border-radius:50%;background:#fff;border:2px solid #fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.28)}
+.leaflet-marker-icon.bi,.bi{display:block;width:26px;height:26px;object-fit:cover;border-radius:50%;background:#fff;border:2px solid #fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.28);image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}
 .bi.dim{opacity:.55;transform:scale(.85)}
 .bi.dim-img{opacity:.55}
 .bi.sm{width:22px;height:22px}

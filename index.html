@@ -33,8 +33,8 @@
       --input: #fff;
       --hover: rgba(14, 80, 140, .06);
       --active: rgba(14, 80, 140, .10);
-      --shadow: 0 12px 32px rgba(15, 70, 120, .14);
-      --shadow-sm: 0 6px 18px rgba(15, 70, 120, .08);
+      --shadow: 0 4px 14px rgba(15, 70, 120, .10);
+      --shadow-sm: 0 2px 8px rgba(15, 70, 120, .06);
       --link: #0369a1;
       --ytext: #8a6400;
       --alttext: #0369a1;
@@ -82,8 +82,8 @@
       --input: #0d1217;
       --hover: rgba(255, 255, 255, .05);
       --active: rgba(255, 255, 255, .09);
-      --shadow: 0 12px 32px rgba(0, 0, 0, .5);
-      --shadow-sm: 0 6px 18px rgba(0, 0, 0, .3);
+      --shadow: 0 4px 14px rgba(0, 0, 0, .34);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, .24);
       --jam: #b3bdc8;
       --link: #7dd3fc;
       --ytext: #facc15;
@@ -258,7 +258,9 @@
       background: var(--side);
       border-right: 1px solid var(--line);
       scrollbar-width: thin;
-      scrollbar-color: var(--scroll) transparent
+      scrollbar-color: var(--scroll) transparent;
+      will-change: transform;
+      contain: layout style
     }
 
     .sd-head {
@@ -560,7 +562,9 @@
       flex-direction: column;
       gap: 2px;
       box-shadow: var(--shadow-sm);
-      transition: border-color .2s, background-color .2s
+      transition: border-color .2s, background-color .2s;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 64px
     }
 
     .card:hover {
@@ -613,7 +617,8 @@
       z-index: 1000;
       background: var(--panel);
       border: 1px solid var(--line);
-      box-shadow: var(--shadow)
+      box-shadow: var(--shadow);
+      will-change: transform
     }
 
     #ttl {
@@ -733,7 +738,7 @@
       border: 2px solid #fff;
       border-radius: 50% 50% 50% 0;
       transform: rotate(-45deg);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, .5)
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .32)
     }
 
     .pin.dim {
@@ -768,12 +773,16 @@
       background: #fff;
       border: 2px solid #fff;
       box-sizing: border-box;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, .5)
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .28)
     }
 
     .bi.dim {
       opacity: .55;
       transform: scale(.85)
+    }
+
+    .bi.dim-img {
+      opacity: .55
     }
 
     .bi.sm {
@@ -805,12 +814,12 @@
 
     .dot.sp {
       background: var(--blue);
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 1px 5px rgba(0, 0, 0, .4)
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, .3)
     }
 
     .dot.spr {
       background: #2dd4bf;
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 1px 5px rgba(0, 0, 0, .4)
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, .3)
     }
 
     .dot.nsp {
@@ -853,7 +862,7 @@
       background: #38bdf8;
       border: 3px solid #fff;
       box-sizing: content-box;
-      box-shadow: 0 0 0 6px rgba(56, 189, 248, .25)
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, .22)
     }
 
     /* popup */
@@ -947,11 +956,12 @@
       font-weight: 600;
       font-size: 12px;
       pointer-events: none;
-      text-shadow: 0 0 3px var(--klsh), 0 0 3px var(--klsh), 0 0 3px var(--klsh)
+      text-shadow: 0 1px 2px var(--klsh)
     }
 
-    .nolbl .kl {
-      display: none
+    .nolbl .kl,
+    .leaflet-zoom-anim .leaflet-tooltip {
+      display: none !important
     }
 
     .jam {
@@ -992,7 +1002,8 @@
       display: flex;
       flex-direction: column;
       scroll-behavior: smooth;
-      transition: opacity .45s ease, transform .45s ease, visibility 0s
+      will-change: transform, opacity;
+      transition: opacity .35s ease, transform .35s ease, visibility 0s
     }
 
     html.in-map #home {
@@ -1000,7 +1011,7 @@
       visibility: hidden;
       transform: translateY(-14px);
       pointer-events: none;
-      transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s
+      transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s
     }
 
     .hero {
@@ -1298,25 +1309,7 @@
       font-size: 13px
     }
 
-    @keyframes fadein {
-      from {
-        opacity: 0
-      }
-    }
-
-    .leaflet-marker-icon>i,
-    .leaflet-marker-icon>img {
-      animation: fadein .4s ease backwards
-    }
-
-    body[data-mode=radius] .leaflet-marker-icon>i,
-    body[data-mode=radius] .leaflet-marker-icon>img {
-      animation-delay: .3s
-    }
-
-    .radius-circle {
-      animation: fadein .9s ease .25s backwards
-    }
+    /* Animasi fade-in massal pada marker dan radius-circle dinonaktifkan agar GPU tidak terbebani saat pan/zoom/filter */
 
     @media (max-width:860px) {
       .sitehdr {
@@ -1566,10 +1559,7 @@
 
     @media (prefers-reduced-motion:reduce) {
 
-      .pin.sel::after,
-      .leaflet-marker-icon>i,
-      .leaflet-marker-icon>img,
-      .radius-circle {
+      .pin.sel::after {
         animation: none
       }
 
@@ -1845,8 +1835,38 @@
       var CLUSTER_OFF_ZOOM = 15, CLUSTER_RADIUS = 40; /* mulai zoom ini titik tidak digabung lagi; radius gabung (px), makin kecil makin jarang digabung */
       var SUMBER_DATA = 'Google Maps dan GADM (batas kecamatan)', TGL_DATA = 'November 2026';
       var KEC = { 'Banjarmasin Barat': '#8b5cf6', 'Banjarmasin Selatan': '#3e9cfe', 'Banjarmasin Tengah': '#48f882', 'Banjarmasin Timur': '#e2dc38', 'Banjarmasin Utara': '#ef5911' };
+      var EARTH_R = 6371000, RAD = Math.PI / 180;
+      var LAT_DEG_PAD = 0.025, LNG_DEG_PAD = 0.03; /* bounding box > 2 km untuk early-exit kalkulasi jarak */
       var $ = function (id) { return document.getElementById(id) };
       function esc(s) { return s == null ? '' : String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
+      function debounce(fn, ms) {
+        var t;
+        return function () {
+          var ctx = this, args = arguments;
+          clearTimeout(t);
+          t = setTimeout(function () { fn.apply(ctx, args) }, ms);
+        };
+      }
+      function throttle(fn, ms) {
+        var last = 0, timer;
+        return function () {
+          var now = Date.now(), ctx = this, args = arguments, rem = ms - (now - last);
+          if (rem <= 0) {
+            clearTimeout(timer);
+            last = now;
+            fn.apply(ctx, args);
+          } else {
+            clearTimeout(timer);
+            timer = setTimeout(function () { last = Date.now(); fn.apply(ctx, args) }, rem);
+          }
+        };
+      }
+      function haversine(lat1Rad, cos1, lng1Rad, b) {
+        var dLat = b.latRad - lat1Rad, dLng = b.lngRad - lng1Rad;
+        var s1 = Math.sin(dLat * 0.5), s2 = Math.sin(dLng * 0.5);
+        var h = s1 * s1 + cos1 * b.cosLat * s2 * s2;
+        return 2 * EARTH_R * Math.asin(Math.min(1, Math.sqrt(h)));
+      }
 
       /* Perbaikan cluster: Leaflet.markercluster memakai zoom pecahan (mis. 11.25) saat grup ditambahkan ke peta,
          padahal level cluster berupa bilangan bulat, sehingga sebagian titik tidak tergabung pada tampilan awal.
@@ -1884,7 +1904,7 @@
       }
       function hasAddr(it) { return (it.ak || []).some(function (a) { return a.t === S.addr.t && a.k === S.addr.k }) }
 
-      /* ---- baca data GeoJSON bawaan qgis2web (file di folder data/ tidak diubah) ---- */
+      /* ---- baca & pre-parsing data GeoJSON sekali saja saat inisialisasi ---- */
       function catOf(it) {
         var s = String(it.jenis || '').toLowerCase();
         if (s.indexOf('motor') > -1) return 'Motor'; if (s.indexOf('mobil') > -1) return 'Mobil';
@@ -1902,18 +1922,35 @@
         }
         return best
       }
+      var NEXT_ID = 1;
       function load(json, kind, sp) {
-        var out = [];
-        ((json && json.features) || []).forEach(function (f) {
-          var g = f.geometry; if (!g) return;
-          var c = g.type === 'Point' ? g.coordinates : g.coordinates[0]; if (!c || isNaN(c[0])) return;
+        var out = [], feats = (json && json.features) || [];
+        for (var i = 0; i < feats.length; i++) {
+          var f = feats[i], g = f.geometry; if (!g) continue;
+          var c = g.type === 'Point' ? g.coordinates : g.coordinates[0]; if (!c) continue;
+          var lat = +c[1], lng = +c[0]; if (isNaN(lat) || isNaN(lng)) continue;
           var p = f.properties || {};
+          var latRad = lat * RAD, lngRad = lng * RAD;
+          var ratingNum = parseFloat(p.Rating);
           var it = {
-            kind: kind, sp: sp, ll: L.latLng(c[1], c[0]), name: p['Nama Bengkel'] || p['Nama bengkel'] || '(tanpa nama)',
-            jenis: p.Jenis, brand: p.Brand, rating: p.Rating, n: p['Jumlah Perating'], addr: addrOf(p), link: p['Link Google Map'] || p['Link Map'], jam: String(p['Jam Operasional'] || '').trim()
+            id: NEXT_ID++,
+            kind: kind, sp: sp, lat: lat, lng: lng, latRad: latRad, lngRad: lngRad, cosLat: Math.cos(latRad),
+            ll: L.latLng(lat, lng),
+            name: p['Nama Bengkel'] || p['Nama bengkel'] || '(tanpa nama)',
+            jenis: p.Jenis, brand: p.Brand, rating: p.Rating, _rating: isFinite(ratingNum) ? ratingNum : -1,
+            n: p['Jumlah Perating'], addr: addrOf(p), link: p['Link Google Map'] || p['Link Map'],
+            jam: String(p['Jam Operasional'] || '').trim(),
+            dist: Infinity
           };
-          it.cat = catOf(it); it.spr = /sparepart/i.test(it.jenis || ''); it.ak = addrKeys(it.addr); out.push(it)
-        }); return out
+          it.cat = catOf(it);
+          it.spr = /sparepart/i.test(it.jenis || '');
+          it.ak = addrKeys(it.addr);
+          it._sub = kind === 'dealer' ? ('Dealer ' + (it.brand || it.cat)) : (it.spr ? it.cat + ' Sparepart' : 'Bengkel ' + it.cat);
+          it._rate = isFinite(ratingNum) ? '\u2605 ' + ratingNum.toFixed(1) + (it.n != null ? ' (' + esc(it.n) + ' ulasan)' : '') : '';
+          it._search = (it.name + ' ' + (it.addr || '') + ' ' + (it.brand || '')).toLowerCase();
+          out.push(it);
+        }
+        return out;
       }
       function pick(re, not) { var k = Object.keys(window).filter(function (n) { return /^json_/.test(n) && re.test(n) && !(not && not.test(n)) }).sort()[0]; return k ? window[k] : null }
       var jDealer = pick(/dealer/i), jBengkel = pick(/bengkel/i, /tanpa/i), jTanpa = pick(/tanpa/i), jBatas = pick(/batas/i);
@@ -1922,8 +1959,13 @@
       var seen = {}, bengkels = [];
       /* bengkel yang sama ada di dua layer: yang pertama dipakai, tetapi kolom yang kosong (mis. alamat) dilengkapi dari layer kedua */
       load(jBengkel, 'bengkel').concat(load(jTanpa, 'bengkel')).forEach(function (b) {
-        var k = b.name + '|' + b.ll.lat.toFixed(5) + '|' + b.ll.lng.toFixed(5), f = seen[k];
-        if (f) { ['addr', 'link', 'jam', 'rating', 'n'].forEach(function (p) { if (!f[p] && b[p]) f[p] = b[p] }) }
+        var k = b.name + '|' + b.lat.toFixed(5) + '|' + b.lng.toFixed(5), f = seen[k];
+        if (f) {
+          ['addr', 'link', 'jam', 'rating', 'n'].forEach(function (p) { if (!f[p] && b[p]) f[p] = b[p] });
+          if (f._rating < 0 && b._rating >= 0) { f._rating = b._rating; f._rate = b._rate }
+          f._search = (f.name + ' ' + (f.addr || '') + ' ' + (f.brand || '')).toLowerCase();
+          if (!f.ak.length && b.ak.length) f.ak = b.ak;
+        }
         else { seen[k] = b; bengkels.push(b) }
       });
       var noAddr = bengkels.filter(function (b) { return !b.addr }).length;
@@ -1932,8 +1974,21 @@
       var brands = dealers.map(function (d) { return d.brand }).filter(function (b, i, a) { return b && a.indexOf(b) === i }).sort();
       var miss = []; if (!jDealer) miss.push('Dealer'); if (!jBengkel) miss.push('Bengkel'); if (!jBatas) miss.push('Batas wilayah');
 
-      /* ---- peta ---- */
-      var map = L.map('map', { zoomControl: false, maxZoom: 19, minZoom: 10, zoomSnap: .25, wheelPxPerZoomLevel: 90 });
+      /* ---- peta (Canvas renderer + smooth fractional wheel zoom) ---- */
+      var map = L.map('map', {
+        preferCanvas: true,
+        renderer: L.canvas({ padding: 0.5 }),
+        zoomControl: false,
+        maxZoom: 19,
+        minZoom: 10,
+        zoomSnap: 0.25,
+        zoomDelta: 0.25,
+        zoomAnimation: true,
+        markerZoomAnimation: true,
+        fadeAnimation: false,
+        wheelDebounceTime: 80,
+        wheelPxPerZoomLevel: 120
+      });
       L.control.zoom({ position: 'topleft' }).addTo(map);
       map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
       map.attributionControl.addAttribution('Batas wilayah &copy; GADM');
@@ -1966,7 +2021,12 @@
         style: kecStyle,
         onEachFeature: function (f, l) { l.bindTooltip(esc(f.properties.NAME_3), { permanent: true, direction: 'center', className: 'kl' }) }
       }).addTo(map);
-      map.on('zoomend', function () { map.getContainer().classList.toggle('nolbl', map.getZoom() > 15) });
+      function syncDistrictLabels() {
+        var z = map.getZoom();
+        map.getContainer().classList.toggle('nolbl', z < 11.5 || z > 15);
+      }
+      map.on('zoomstart', function () { map.getContainer().classList.add('nolbl') });
+      map.on('zoomend', throttle(syncDistrictLabels, 60));
       /* ---- tema terang / gelap ---- */
       var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
       var MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
@@ -1993,11 +2053,17 @@
         sheetState = st; SH = snaps()[st]; if (st === 'peek') $('side').scrollTop = 0; w.style.setProperty('--sh', SH + 'px'); $('side').dataset.state = st
       }
       (function () {
-        var h = $('side').querySelector('.sd-head'), w = $('work'), y0 = null, h0 = 0, t0 = 0, moved = false;
-        h.addEventListener('pointerdown', function (e) { if (!MQ.matches) return; y0 = e.clientY; h0 = SH; t0 = e.timeStamp; moved = false; try { h.setPointerCapture(e.pointerId) } catch (_) { } w.classList.add('drag') });
-        h.addEventListener('pointermove', function (e) { if (y0 == null) return; var dy = y0 - e.clientY; if (Math.abs(dy) > 5) moved = true; var s = snaps(); SH = Math.max(s.peek, Math.min(s.full, h0 + dy)); w.style.setProperty('--sh', SH + 'px') });
+        var h = $('side').querySelector('.sd-head'), w = $('work'), y0 = null, h0 = 0, t0 = 0, moved = false, dragSnaps = null, rafId = 0;
+        h.addEventListener('pointerdown', function (e) { if (!MQ.matches) return; y0 = e.clientY; h0 = SH; t0 = e.timeStamp; moved = false; dragSnaps = snaps(); try { h.setPointerCapture(e.pointerId) } catch (_) { } w.classList.add('drag') });
+        h.addEventListener('pointermove', function (e) {
+          if (y0 == null) return;
+          var dy = y0 - e.clientY; if (Math.abs(dy) > 5) moved = true;
+          SH = Math.max(dragSnaps.peek, Math.min(dragSnaps.full, h0 + dy));
+          if (!rafId) rafId = requestAnimationFrame(function () { rafId = 0; w.style.setProperty('--sh', SH + 'px') });
+        });
         function end(e) {
-          if (y0 == null) return; w.classList.remove('drag'); var s = snaps(), v = (y0 - e.clientY) / Math.max(1, e.timeStamp - t0); y0 = null;
+          if (y0 == null) return; if (rafId) { cancelAnimationFrame(rafId); rafId = 0 } w.classList.remove('drag');
+          var s = dragSnaps || snaps(), v = (y0 - e.clientY) / Math.max(1, e.timeStamp - t0); y0 = null; dragSnaps = null;
           if (!moved) { setSheet(sheetState === 'peek' ? 'half' : 'peek'); return }
           var tgt = SH + v * 180, best = 'half', bd = 1e9;['peek', 'half', 'full'].forEach(function (k) { var d = Math.abs(s[k] - tgt); if (d < bd) { bd = d; best = k } }); setSheet(best)
         }
@@ -2005,10 +2071,9 @@
       })();
       setSheet('half');
       if (MQ.addEventListener) MQ.addEventListener('change', function () { setSheet(sheetState) }); else MQ.addListener(function () { setSheet(sheetState) });
-      window.addEventListener('resize', function () { setSheet(sheetState) });
       function pad() { return innerWidth > 860 ? { paddingTopLeft: [260, 60], paddingBottomRight: [30, 30] } : { paddingTopLeft: [135, 20], paddingBottomRight: [20, SH + 12] } }
       function hpad() { return innerWidth > 860 ? { paddingTopLeft: [40, 50], paddingBottomRight: [40, 30] } : { paddingTopLeft: [36, 20], paddingBottomRight: [16, SH + 10] } }
-      function home(fly) { var b = kec.getBounds(); if (!b.isValid()) map.setView([-3.32, 114.59], 12); else if (fly) map.flyToBounds(b, L.extend({ duration: .9, easeLinearity: .25 }, hpad())); else map.fitBounds(b, hpad()) }
+      function home(fly) { var b = kec.getBounds(); if (!b.isValid()) map.setView([-3.32, 114.59], 12); else if (fly) map.flyToBounds(b, L.extend({ duration: .55, easeLinearity: .25 }, hpad())); else map.fitBounds(b, hpad()) }
       /* batas geser dan zoom-out: titik tengah area peta yang terlihat harus tetap di dalam Kota Banjarmasin (+ margin) */
       var CITY = kec.getBounds();
       function sheetPx() { return MQ.matches ? SH : 0 }
@@ -2016,20 +2081,28 @@
         var sz = map.getSize(); if (!sz.x || !sz.y || !CITY.isValid()) return;
         map.setMinZoom(Math.max(10, map.getBoundsZoom(CITY.pad(.25), false, L.point(0, MQ.matches ? snaps().half : 0))))
       }
+      var adjustingView = false;
       function keepInView() {
+        if (adjustingView) return;
         var sz = map.getSize(); if (!sz.x || !sz.y || !CITY.isValid()) return;
         var lim = CITY.pad(.1), vis = L.point(sz.x / 2, (sz.y - sheetPx()) / 2), c = map.containerPointToLatLng(vis);
         if (lim.contains(c)) return;
         var t = L.latLng(Math.min(Math.max(c.lat, lim.getSouth()), lim.getNorth()), Math.min(Math.max(c.lng, lim.getWest()), lim.getEast()));
         var off = map.latLngToContainerPoint(t).subtract(vis);
         if (Math.abs(off.x) < 2 && Math.abs(off.y) < 2) return; /* koreksi sub-piksel: abaikan agar tidak memicu moveend berulang */
-        map.panBy(off, { duration: .4, easeLinearity: .3 })
+        adjustingView = true;
+        map.panBy(off, { duration: .35, easeLinearity: .3 });
+        setTimeout(function () { adjustingView = false }, 400);
       }
-      map.on('resize', limitView); map.on('moveend', keepInView);
+      window.addEventListener('resize', debounce(function () { setSheet(sheetState) }, 100));
+      map.on('resize', debounce(limitView, 100));
+      map.on('moveend', debounce(keepInView, 120));
       home();
 
-      /* ---- state ---- */
-      var S = { mode: 'dealer', cat: 'all', sp: 'all', br: 'all', r: 'all', q: '', addr: null, sort: 'name', sel: null, circle: null }, grp = null, cur = [], me = null, meLayer = null;
+      /* ---- state & persistent layer groups ---- */
+      var S = { mode: 'dealer', cat: 'all', sp: 'all', br: 'all', r: 'all', q: '', addr: null, sort: 'name', sel: null, circle: null, radiusAll: [] };
+      var cur = [], me = null, meLayer = null, lastClusterSig = '';
+      var selectTimer = 0, selectOpenFn = null, focusMoveFn = null;
       var TITLE = { dealer: 'Dealer', bengkel: 'Bengkel', radius: 'Dealer Dan Bengkel Radius 2 Km' };
 
       var BRAND_ICON = {
@@ -2042,20 +2115,59 @@
         'Mobil': 'markers/mobil.png',
         'Mobil Sparepart': 'markers/sparepart.png'
       };
-      window.imgFail = function (el) { var i = document.createElement('i'); i.className = el.dataset.f || 'pin'; el.replaceWith(i) };
-      function icon(it, st) {
+
+      /* Cache objek L.icon & L.divIcon di luar loop agar gambar tidak dibuat/di-load berulang */
+      var ICON_CACHE = {};
+      var ME_ICON = L.divIcon({ className: '', html: '<i class="me"></i>', iconSize: [20, 20], iconAnchor: [10, 10] });
+      function getFallbackIcon(it, st) {
+        if (it.kind === 'dealer') {
+          var pk = 'pin:' + st;
+          if (!ICON_CACHE[pk]) ICON_CACHE[pk] = L.divIcon({ className: '', html: '<i class="pin ' + st + '"></i>', iconSize: [24, 24], iconAnchor: [12, 25] });
+          return ICON_CACHE[pk];
+        }
+        var dc = 'dot ' + (it.spr ? 'spr' : 'sp') + (it.cat === 'Motor' ? ' mtr' : '');
+        var fk = 'dot:' + dc;
+        if (!ICON_CACHE[fk]) ICON_CACHE[fk] = L.divIcon({ className: '', html: '<i class="' + dc + '"></i>', iconSize: [20, 20], iconAnchor: [10, 10] });
+        return ICON_CACHE[fk];
+      }
+      function getIcon(it, st) {
         if (it.kind === 'dealer') {
           var src = BRAND_ICON[it.brand];
-          if (src && st !== 'sel') return L.divIcon({ className: '', html: '<img class="bi ' + st + '" src="' + src + '" alt="" onerror="imgFail(this)">', iconSize: [26, 26], iconAnchor: [13, 13] });
-          return L.divIcon({ className: '', html: '<i class="pin ' + st + '"></i>', iconSize: [24, 24], iconAnchor: [12, 25] });
+          if (src && st !== 'sel') {
+            var dk = 'd:' + it.brand + ':' + st;
+            if (!ICON_CACHE[dk]) {
+              var sz = st === 'dim' ? 22 : 26;
+              ICON_CACHE[dk] = L.icon({
+                iconUrl: src,
+                iconSize: [sz, sz],
+                iconAnchor: [sz / 2, sz / 2],
+                className: st === 'dim' ? 'bi dim-img' : 'bi'
+              });
+            }
+            return ICON_CACHE[dk];
+          }
+          return getFallbackIcon(it, st);
         }
-        var dc = 'dot ' + (it.spr ? 'spr' : 'sp') + (it.cat === 'Motor' ? ' mtr' : ''), bi = BENGKEL_ICON[it.cat + (it.spr ? ' Sparepart' : '')];
-        if (bi) return L.divIcon({ className: '', html: '<img class="bi sm" src="' + bi + '" alt="" data-f="' + dc + '" onerror="imgFail(this)">', iconSize: [22, 22], iconAnchor: [11, 11] });
-        return L.divIcon({ className: '', html: '<i class="' + dc + '"></i>', iconSize: [20, 20], iconAnchor: [10, 10] })
+        var bkey = it.cat + (it.spr ? ' Sparepart' : '');
+        var bi = BENGKEL_ICON[bkey];
+        if (bi) {
+          var bk = 'b:' + bkey;
+          if (!ICON_CACHE[bk]) {
+            ICON_CACHE[bk] = L.icon({
+              iconUrl: bi,
+              iconSize: [22, 22],
+              iconAnchor: [11, 11],
+              className: 'bi sm'
+            });
+          }
+          return ICON_CACHE[bk];
+        }
+        return getFallbackIcon(it, st);
       }
+
       function km(m) { return (m / 1000).toFixed(2) + ' km' }
-      function rate(it) { var r = parseFloat(it.rating); return isFinite(r) ? '\u2605 ' + r.toFixed(1) + (it.n != null ? ' (' + esc(it.n) + ' ulasan)' : '') : '' }
-      function sub(it) { if (it.kind === 'me') return 'Titik pusat radius'; return it.kind === 'dealer' ? ('Dealer ' + (it.brand || it.cat)) : (it.spr ? it.cat + ' Sparepart' : 'Bengkel ' + it.cat) }
+      function rate(it) { return it._rate || '' }
+      function sub(it) { return it.kind === 'me' ? 'Titik pusat radius' : (it._sub || '') }
       var DAYS = /senin|selasa|rabu|kamis|jum'?at|sabtu|minggu|ahad/i;
       function jamHtml(it) {
         var t = String(it.jam || '').replace(/\r/g, '').trim(); if (!t) return '';
@@ -2070,63 +2182,196 @@
         var h = '<div class="pp"><b>' + esc(it.name) + '</b><div class="sub">' + esc(sub(it)) + '</div>';
         var r = rate(it); if (r) h += '<p>' + r + '</p>';
         h += jamHtml(it);
-        if (it.dist != null && S.mode === 'radius' && it.kind === 'bengkel') h += '<p>' + km(it.dist) + ' dari dealer terpilih</p>';
+        if (it.dist != null && isFinite(it.dist) && S.mode === 'radius' && it.kind === 'bengkel') h += '<p>' + km(it.dist) + ' dari dealer terpilih</p>';
         if (it.addr) h += '<p>' + esc(it.addr) + '</p>';
         if (/^https?:\/\//i.test(it.link || '')) h += '<p><a href="' + esc(it.link) + '" target="_blank" rel="noopener">Buka di Google Maps</a></p>';
-        h += '<p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=' + it.ll.lat + ',' + it.ll.lng + '" target="_blank" rel="noopener">Petunjuk arah</a></p>';
+        h += '<p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=' + it.lat + ',' + it.lng + '" target="_blank" rel="noopener">Petunjuk arah</a></p>';
         if (it === S.sel) h += '<button class="btn" onclick="resetRadius()">Reset / Pilih Dealer Lain</button>';
         return h + '</div>'
       }
 
-      /* ---- data aktif menurut mode & filter ---- */
+      /* Pre-create persistent markers & layerGroups once (no destroy/recreate on filter/click) */
+      var dealerLayer = L.layerGroup();
+      var radiusBengkelLayer = L.layerGroup();
+      var bengkelClusterLayer = L.markerClusterGroup({
+        showCoverageOnHover: false,
+        maxClusterRadius: CLUSTER_RADIUS,
+        disableClusteringAtZoom: CLUSTER_OFF_ZOOM,
+        spiderfyOnMaxZoom: false,
+        animate: false,
+        animateAddingMarkers: false,
+        chunkedLoading: true,
+        iconCreateFunction: function (c) { return L.divIcon({ html: '<b>' + c.getChildCount() + '</b>', className: 'mc', iconSize: [34, 34] }) }
+      });
+      var radiusCircle = L.circle([-3.32, 114.59], {
+        radius: RADIUS, color: '#d49a06', weight: 2.5, dashArray: '7 7',
+        fillColor: '#facc15', fillOpacity: .12, interactive: false
+      });
+
+      function createMarker(it) {
+        var mk = L.marker(it.ll, { icon: getIcon(it, ''), zIndexOffset: 0, riseOnHover: true });
+        mk.on('add', function () {
+          var el = mk._icon;
+          if (el && el.tagName === 'IMG' && !el._errBound) {
+            el._errBound = true;
+            el.addEventListener('error', function () { mk.setIcon(getFallbackIcon(it, it._st || '')) }, { once: true });
+          }
+        });
+        if (it.kind === 'dealer') {
+          it._st = '';
+          it._role = 'popup';
+          mk.bindPopup(function () { return popup(it) }, { maxWidth: 270 });
+          mk.on('click', function () { if (S.mode === 'radius' && it !== S.sel) select(it) });
+        } else {
+          mk.bindPopup(function () { return popup(it) }, { maxWidth: 270 });
+        }
+        it.m = mk;
+        return mk;
+      }
+      dealers.forEach(createMarker);
+      bengkels.forEach(createMarker);
+
+      function syncDealerMarker(d) {
+        var isRad = S.mode === 'radius';
+        var st = isRad ? (d === S.sel ? 'sel' : (S.sel ? 'dim' : '')) : '';
+        var role = (isRad && d !== S.sel) ? 'select' : 'popup';
+        var mk = d.m;
+        if (d._st !== st) {
+          d._st = st;
+          mk.setIcon(getIcon(d, st));
+          mk.setZIndexOffset(st === 'sel' ? 1000 : 0);
+        }
+        if (d._role !== role) {
+          d._role = role;
+          if (role === 'select') {
+            if (mk.getPopup()) mk.unbindPopup();
+            if (!mk.getTooltip()) mk.bindTooltip(esc(d.name), { direction: 'top', offset: [0, -24] });
+          } else {
+            if (mk.getTooltip()) mk.unbindTooltip();
+            if (!mk.getPopup()) mk.bindPopup(function () { return popup(d) }, { maxWidth: 270 });
+          }
+        }
+      }
+
+      function syncLayerGroup(group, targetItems) {
+        var nextSet = new Set();
+        var toAdd = [];
+        for (var i = 0; i < targetItems.length; i++) {
+          var mk = targetItems[i].m;
+          nextSet.add(mk);
+          if (!group.hasLayer(mk)) toAdd.push(mk);
+        }
+        var existing = group.getLayers();
+        for (var j = 0; j < existing.length; j++) {
+          if (!nextSet.has(existing[j])) group.removeLayer(existing[j]);
+        }
+        for (var k = 0; k < toAdd.length; k++) {
+          group.addLayer(toAdd[k]);
+        }
+      }
+
+      /* ---- data aktif menurut mode & filter (single-pass) ---- */
       function baseSet() {
         if (S.mode === 'bengkel') return bengkels;
-        if (S.mode === 'radius' && S.sel) return bengkels.filter(function (b) { return b.dist <= RADIUS });
+        if (S.mode === 'radius' && S.sel) return S.radiusAll;
         return dealers
       }
-      function flt(base, cat, sp, br) {
-        br = br || S.br; var q = S.q.trim().toLowerCase(); return base.filter(function (it) {
-          return (cat === 'all' || it.cat === cat) && (it.kind !== 'dealer' || br === 'all' || it.brand === br) && (it.kind === 'dealer' || sp === 'all' || (sp === 'spr') === it.spr)
-            && (S.r === 'all' || parseFloat(it.rating) >= 4) && (!S.addr || hasAddr(it)) && (!q || (it.name + ' ' + (it.addr || '') + ' ' + (it.brand || '')).toLowerCase().indexOf(q) > -1)
-        })
+      function computePanelData(base, radiusSel, showSp) {
+        var q = S.q.trim().toLowerCase(), hasQ = !!q, hasAddrFilter = !!S.addr;
+        var dl = base === dealers;
+        var brCounts = { all: 0 };
+        if (dl) { for (var bi = 0; bi < brands.length; bi++) brCounts[brands[bi]] = 0 }
+        var catCounts = { all: 0, Mobil: 0, Motor: 0 };
+        var spCounts = { all: 0, bengkel: 0, spr: 0 };
+        var n4 = 0, filtered = [];
+
+        for (var i = 0; i < base.length; i++) {
+          var it = base[i];
+          if (hasQ && it._search.indexOf(q) < 0) continue;
+          if (hasAddrFilter && !hasAddr(it)) continue;
+
+          var mRating = S.r === 'all' || it._rating >= 4;
+          var mCat = S.cat === 'all' || it.cat === S.cat;
+          var mBr = it.kind !== 'dealer' || S.br === 'all' || it.brand === S.br;
+          var mSp = it.kind === 'dealer' || S.sp === 'all' || (S.sp === 'spr') === it.spr;
+
+          if (dl) {
+            if (mRating && mCat && mSp) {
+              brCounts.all++;
+              if (it.brand && brCounts[it.brand] !== undefined) brCounts[it.brand]++;
+            }
+          } else {
+            if (mRating && mBr && mSp) {
+              catCounts.all++;
+              if (it.cat === 'Mobil') catCounts.Mobil++;
+              else if (it.cat === 'Motor') catCounts.Motor++;
+            }
+          }
+          if (mCat && mBr && mSp && it._rating >= 4) n4++;
+          if (showSp && hasSpr && mRating && mCat && mBr) {
+            spCounts.all++;
+            if (it.spr) spCounts.spr++;
+            else spCounts.bengkel++;
+          }
+          if (mRating && mCat && mBr && mSp) filtered.push(it);
+        }
+        return { dl: dl, brCounts: brCounts, catCounts: catCounts, spCounts: spCounts, n4: n4, list: filtered };
       }
       function sorter() {
         var rs = S.sel && S.mode === 'radius';
         if (S.sort === 'dist' && !rs) S.sort = 'name';
         if (S.sort === 'dist') return function (a, b) { return a.dist - b.dist };
-        if (S.sort === 'rating') return function (a, b) { return (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0) || byName(a, b) };
+        if (S.sort === 'rating') return function (a, b) { return ((b._rating > 0 ? b._rating : 0) - (a._rating > 0 ? a._rating : 0)) || byName(a, b) };
         if (S.sort === 'near' && me) return function (a, b) { return me.distanceTo(a.ll) - me.distanceTo(b.ll) };
         return byName
       }
       function byName(a, b) { return a.name.localeCompare(b.name) }
 
-      function draw() {
-        if (grp) map.removeLayer(grp);
-        if (S.circle) { map.removeLayer(S.circle); S.circle = null }
-        var list = flt(baseSet(), S.cat, S.sp).sort(sorter());
+      function draw(opts) {
+        var radiusSel = !!(S.mode === 'radius' && S.sel);
+        var showSp = S.mode === 'bengkel' || radiusSel;
+        var base = baseSet();
+        var data = computePanelData(base, radiusSel, showSp);
+        var list = data.list.sort(sorter());
         cur = list;
-        var show = (S.mode === 'radius' && S.sel) ? list.concat(dealers) : list;
-        grp = S.mode === 'bengkel' ? L.markerClusterGroup({
-          showCoverageOnHover: false, maxClusterRadius: CLUSTER_RADIUS, disableClusteringAtZoom: CLUSTER_OFF_ZOOM, spiderfyOnMaxZoom: false,
-          iconCreateFunction: function (c) { return L.divIcon({ html: '<b>' + c.getChildCount() + '</b>', className: 'mc', iconSize: [34, 34] }) }
-        }) : L.layerGroup();
-        show.forEach(function (it) {
-          var st = ''; if (it.kind === 'dealer' && S.mode === 'radius') st = it === S.sel ? 'sel' : (S.sel ? 'dim' : '');
-          var mk = L.marker(it.ll, { icon: icon(it, st), zIndexOffset: st === 'sel' ? 1000 : 0, riseOnHover: true }); it.m = mk;
-          if (S.mode === 'radius' && it.kind === 'dealer' && it !== S.sel) {
-            mk.bindTooltip(esc(it.name), { direction: 'top', offset: [0, -24] }); mk.on('click', function () { select(it) })
-          } else mk.bindPopup(popup(it), { maxWidth: 270 });
-          grp.addLayer(mk)
-        });
-        grp.addTo(map);
-        if (S.sel && S.mode === 'radius') {
-          S.circle = L.circle(S.sel.ll, { radius: RADIUS, color: '#d49a06', weight: 2.5, dashArray: '7 7', fillColor: '#facc15', fillOpacity: .12, interactive: false, className: 'radius-circle' }).addTo(map)
+
+        if (!opts || !opts.sortOnly) {
+          if (S.mode === 'bengkel') {
+            if (map.hasLayer(dealerLayer)) map.removeLayer(dealerLayer);
+            if (map.hasLayer(radiusBengkelLayer)) map.removeLayer(radiusBengkelLayer);
+            if (map.hasLayer(radiusCircle)) map.removeLayer(radiusCircle);
+            S.circle = null;
+            var sig = list.map(function (it) { return it.id }).join(',');
+            if (!map.hasLayer(bengkelClusterLayer)) map.addLayer(bengkelClusterLayer);
+            if (sig !== lastClusterSig) {
+              lastClusterSig = sig;
+              bengkelClusterLayer.clearLayers();
+              if (list.length) bengkelClusterLayer.addLayers(list.map(function (it) { return it.m }));
+            }
+          } else if (radiusSel) {
+            if (map.hasLayer(bengkelClusterLayer)) map.removeLayer(bengkelClusterLayer);
+            if (!map.hasLayer(dealerLayer)) map.addLayer(dealerLayer);
+            if (!map.hasLayer(radiusBengkelLayer)) map.addLayer(radiusBengkelLayer);
+            for (var i = 0; i < dealers.length; i++) syncDealerMarker(dealers[i]);
+            syncLayerGroup(dealerLayer, dealers);
+            syncLayerGroup(radiusBengkelLayer, list);
+            radiusCircle.setLatLng(S.sel.ll);
+            if (!map.hasLayer(radiusCircle)) radiusCircle.addTo(map);
+            S.circle = radiusCircle;
+          } else {
+            if (map.hasLayer(bengkelClusterLayer)) map.removeLayer(bengkelClusterLayer);
+            if (map.hasLayer(radiusBengkelLayer)) map.removeLayer(radiusBengkelLayer);
+            if (map.hasLayer(radiusCircle)) map.removeLayer(radiusCircle);
+            S.circle = null;
+            if (!map.hasLayer(dealerLayer)) map.addLayer(dealerLayer);
+            for (var j = 0; j < list.length; j++) syncDealerMarker(list[j]);
+            syncLayerGroup(dealerLayer, list);
+          }
         }
-        panel()
+        panel(data, radiusSel, showSp);
       }
 
-      function panel() {
-        var radiusSel = S.mode === 'radius' && S.sel, showSp = S.mode === 'bengkel' || radiusSel;
+      function panel(data, radiusSel, showSp) {
         $('ptitle').textContent = radiusSel ? 'Bengkel Radius 2 Km' : TITLE[S.mode];
         var od = $('sort').querySelector('[value=dist]'); od.hidden = od.disabled = !radiusSel; od.textContent = 'Jarak Terdekat Dari Pusat'; var on = $('sort').querySelector('[value=near]'); on.hidden = radiusSel;
         $('sort').value = S.sort;
@@ -2136,44 +2381,89 @@
         hint.textContent = 'Pilih satu dealer dari peta atau daftar ini untuk melihat bengkel dalam radius 2 km.';
         sel.hidden = !radiusSel;
         if (radiusSel) sel.innerHTML = '<small>' + (S.sel.kind === 'me' ? 'Pusat radius' : 'Dealer terpilih') + '</small><b>' + esc(S.sel.name) + '</b><span>' + esc(sub(S.sel)) + '</span>' + '<button class="btn2" id="rst">' + (S.sel.kind === 'me' ? 'Pilih dealer' : 'Pilih dealer lain') + '</button>';
-        var base = baseSet();
         function chip(k, v, label, n) { return '<button class="chip" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (S[k] === v) + '">' + label + '<i>' + n + '</i></button>' }
-        var dl = base === dealers;
-        var h = dl ? '<div class="grp">' + chip('br', 'all', 'Semua', flt(base, S.cat, S.sp, 'all').length) + brands.map(function (b) { return chip('br', b, esc(b), flt(base, S.cat, S.sp, b).length) }).join('') + '</div>'
-          : '<div class="grp">' + chip('cat', 'all', 'Semua', flt(base, 'all', S.sp).length) + chip('cat', 'Mobil', 'Mobil', flt(base, 'Mobil', S.sp).length) + chip('cat', 'Motor', 'Motor', flt(base, 'Motor', S.sp).length) + '</div>';
-        var r0 = S.r; S.r = '4'; var n4 = flt(base, S.cat, S.sp).length; S.r = r0;
-        h = h.slice(0, -6) + chip('r', '4', '\u2605 4,0 ke atas', n4) + '</div>';
-        if (showSp && hasSpr) h += '<div class="grp">' + chip('sp', 'all', 'Semua', flt(base, S.cat, 'all').length) + chip('sp', 'bengkel', 'Bengkel', flt(base, S.cat, 'bengkel').length) + chip('sp', 'spr', 'Toko sparepart', flt(base, S.cat, 'spr').length) + '</div>';
+        var h = data.dl ? '<div class="grp">' + chip('br', 'all', 'Semua', data.brCounts.all) + brands.map(function (b) { return chip('br', b, esc(b), data.brCounts[b] || 0) }).join('') + '</div>'
+          : '<div class="grp">' + chip('cat', 'all', 'Semua', data.catCounts.all) + chip('cat', 'Mobil', 'Mobil', data.catCounts.Mobil) + chip('cat', 'Motor', 'Motor', data.catCounts.Motor) + '</div>';
+        h = h.slice(0, -6) + chip('r', '4', '\u2605 4,0 ke atas', data.n4) + '</div>';
+        if (showSp && hasSpr) h += '<div class="grp">' + chip('sp', 'all', 'Semua', data.spCounts.all) + chip('sp', 'bengkel', 'Bengkel', data.spCounts.bengkel) + chip('sp', 'spr', 'Toko sparepart', data.spCounts.spr) + '</div>';
         $('chips').innerHTML = h;
-        $('list').innerHTML = cur.length ? cur.map(function (it, i) {
-          var r = rate(it), dd = radiusSel ? it.dist : (me ? me.distanceTo(it.ll) : null), m = it.kind === 'dealer' ? (it.brand || it.cat) : sub(it);
-          return '<button class="card" data-i="' + i + '"><span class="top"><span class="nm">' + esc(it.name) + '</span>' + (dd != null ? '<span class="km">' + km(dd) + '</span>' : '') + '</span><span class="mt">' + esc(m) + (r ? '  ' + r : '') + '</span>' + '</button>'
-        }).join('')
-          : '<div class="empty">' + (radiusSel ? 'Tidak ada bengkel dalam radius 2 km dengan filter ini.' : 'Tidak ada data dengan filter ini.') + '</div>'
+        var meLatRad = me ? me.lat * RAD : 0, meLngRad = me ? me.lng * RAD : 0, meCos = me ? Math.cos(meLatRad) : 0;
+        if (cur.length) {
+          var cards = new Array(cur.length);
+          for (var i = 0; i < cur.length; i++) {
+            var it = cur[i], r = rate(it), dd = radiusSel ? it.dist : (me ? haversine(meLatRad, meCos, meLngRad, it) : null), m = it.kind === 'dealer' ? (it.brand || it.cat) : sub(it);
+            cards[i] = '<button class="card" data-i="' + i + '"><span class="top"><span class="nm">' + esc(it.name) + '</span>' + (dd != null ? '<span class="km">' + km(dd) + '</span>' : '') + '</span><span class="mt">' + esc(m) + (r ? '  ' + r : '') + '</span></button>';
+          }
+          $('list').innerHTML = cards.join('');
+        } else {
+          $('list').innerHTML = '<div class="empty">' + (radiusSel ? 'Tidak ada bengkel dalam radius 2 km dengan filter ini.' : 'Tidak ada data dengan filter ini.') + '</div>';
+        }
       }
 
       /* ---- aksi ---- */
-      function select(d) {
-        S.sel = d; S.sort = 'dist'; S.cat = 'all'; S.sp = 'all'; S.br = 'all'; S.r = 'all'; clearSearch();
-        bengkels.forEach(function (b) { b.dist = d.ll.distanceTo(b.ll) });
-        map.closePopup(); draw();
-        var done = false, open = function () { if (done) return; done = true; if (d.m) d.m.openPopup() };
-        map.once('moveend', open); setTimeout(open, 1400);
-        map.flyToBounds(S.circle.getBounds(), L.extend({ duration: 1.1, easeLinearity: .25 }, pad()))
+      function clearPendingSelect() {
+        if (selectTimer) { clearTimeout(selectTimer); selectTimer = 0 }
+        if (selectOpenFn) { map.off('moveend', selectOpenFn); selectOpenFn = null }
       }
-      function reset() { S.sel = null; if (S.sort === 'dist') S.sort = 'name'; S.cat = 'all'; S.sp = 'all'; S.br = 'all'; S.r = 'all'; map.closePopup(); draw(); home(true) }
+      function select(d) {
+        clearPendingSelect();
+        S.sel = d; S.sort = 'dist'; S.cat = 'all'; S.sp = 'all'; S.br = 'all'; S.r = 'all'; clearSearch();
+        var dLat = d.lat != null ? d.lat : d.ll.lat;
+        var dLng = d.lng != null ? d.lng : d.ll.lng;
+        var dLatRad = d.latRad != null ? d.latRad : dLat * RAD;
+        var dLngRad = d.lngRad != null ? d.lngRad : dLng * RAD;
+        var dCos = d.cosLat != null ? d.cosLat : Math.cos(dLatRad);
+        var nearList = [];
+        for (var i = 0; i < bengkels.length; i++) {
+          var b = bengkels[i];
+          if (Math.abs(b.lat - dLat) > LAT_DEG_PAD || Math.abs(b.lng - dLng) > LNG_DEG_PAD) {
+            b.dist = Infinity;
+            continue;
+          }
+          var dist = haversine(dLatRad, dCos, dLngRad, b);
+          b.dist = dist;
+          if (dist <= RADIUS) nearList.push(b);
+        }
+        S.radiusAll = nearList;
+        map.closePopup(); draw();
+        var done = false;
+        selectOpenFn = function () {
+          if (done) return;
+          done = true;
+          clearPendingSelect();
+          if (d.m) d.m.openPopup();
+        };
+        map.once('moveend', selectOpenFn);
+        selectTimer = setTimeout(selectOpenFn, 800);
+        map.flyToBounds(S.circle.getBounds(), L.extend({ duration: .55, easeLinearity: .25 }, pad()))
+      }
+      function reset() {
+        clearPendingSelect();
+        S.sel = null; S.radiusAll = [];
+        if (S.sort === 'dist') S.sort = 'name';
+        S.cat = 'all'; S.sp = 'all'; S.br = 'all'; S.r = 'all';
+        map.closePopup(); draw(); home(true)
+      }
       window.resetRadius = reset;
       function setMode(m) {
-        S.mode = m; S.cat = 'all'; S.sp = 'all'; S.br = 'all'; S.r = 'all'; clearSearch(); S.sel = null; map.closePopup();
+        clearPendingSelect();
+        S.mode = m; S.cat = 'all'; S.sp = 'all'; S.br = 'all'; S.r = 'all'; clearSearch(); S.sel = null; S.radiusAll = []; map.closePopup();
         document.body.dataset.mode = m;
         document.querySelectorAll('#rail button[data-m]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === m) });
         draw(); home(true)
       }
       function focusIt(it) {
         if (S.mode === 'radius' && it.kind === 'dealer' && it !== S.sel) { select(it); return }
-        var open = function () { it.m.openPopup() };
-        if (grp.zoomToShowLayer) { map.flyTo(it.ll, Math.max(map.getZoom(), 17), { duration: .8, easeLinearity: .25 }); grp.zoomToShowLayer(it.m, open) }
-        else { map.once('moveend', open); map.flyTo(it.ll, Math.max(map.getZoom(), 16), { duration: .8, easeLinearity: .25 }) }
+        if (focusMoveFn) { map.off('moveend', focusMoveFn); focusMoveFn = null }
+        var open = function () { focusMoveFn = null; it.m.openPopup() };
+        if (S.mode === 'bengkel') {
+          map.flyTo(it.ll, Math.max(map.getZoom(), 17), { duration: .45, easeLinearity: .25 });
+          bengkelClusterLayer.zoomToShowLayer(it.m, open);
+        } else {
+          focusMoveFn = open;
+          map.once('moveend', focusMoveFn);
+          map.flyTo(it.ll, Math.max(map.getZoom(), 16), { duration: .45, easeLinearity: .25 });
+        }
       }
 
       document.querySelectorAll('#rail button[data-m]').forEach(function (b) { b.onclick = function () { setMode(b.dataset.m) } });
@@ -2188,14 +2478,19 @@
         navigator.geolocation.getCurrentPosition(function (p) {
           var ll = L.latLng(p.coords.latitude, p.coords.longitude);
           if (!kec.getBounds().pad(.3).contains(ll)) { me = null; say('Lokasi kamu berada di luar area peta Banjarmasin.'); return }
-          me = ll; if (meLayer) map.removeLayer(meLayer);
-          meLayer = L.marker(me, { icon: L.divIcon({ className: '', html: '<i class="me"></i>', iconSize: [20, 20], iconAnchor: [10, 10] }), interactive: false, zIndexOffset: 500 }).addTo(map);
+          me = ll;
+          if (!meLayer) {
+            meLayer = L.marker(me, { icon: ME_ICON, interactive: false, zIndexOffset: 500 }).addTo(map);
+          } else {
+            meLayer.setLatLng(me);
+            if (!map.hasLayer(meLayer)) meLayer.addTo(map);
+          }
           $('sort').querySelector('[value=near]').disabled = false; say(''); $('loc').querySelector('span').textContent = 'Perbarui lokasi saya'; cb()
         }, function () { say('Lokasi tidak bisa diakses. Izinkan akses lokasi, dan buka peta lewat HTTPS atau localhost.') }, { enableHighAccuracy: true, timeout: 10000 })
       }
-      $('loc').onclick = function () { locate(function () { S.sort = (S.sel && S.mode === 'radius') ? 'dist' : 'near'; $('sort').value = S.sort; map.flyTo(me, 15, { duration: .6 }); draw() }) };
-      $('useMe').onclick = function () { if (MQ.matches) setSheet('peek'); var go = function () { select({ kind: 'me', name: 'Lokasi saya', ll: me, addr: '', m: null }) }; me ? go() : locate(go) };
-      $('sort').onchange = function () { S.sort = this.value; draw() };
+      $('loc').onclick = function () { locate(function () { S.sort = (S.sel && S.mode === 'radius') ? 'dist' : 'near'; $('sort').value = S.sort; map.flyTo(me, 15, { duration: .45 }); draw({ sortOnly: true }) }) };
+      $('useMe').onclick = function () { if (MQ.matches) setSheet('peek'); var go = function () { select({ kind: 'me', name: 'Lokasi saya', ll: me, lat: me.lat, lng: me.lng, addr: '', m: null }) }; me ? go() : locate(go) };
+      $('sort').onchange = function () { S.sort = this.value; draw({ sortOnly: true }) };
       var qt, sugItems = [], sugIdx = -1;
       function clearSearch() { S.q = ''; S.addr = null; $('q').value = ''; hideSug() }
       function hideSug() { $('sugg').hidden = true; $('q').setAttribute('aria-expanded', 'false'); $('q').removeAttribute('aria-activedescendant'); sugIdx = -1 }
@@ -2253,13 +2548,13 @@
       $('q').onfocus = function () { if (this.value.trim() && !S.addr) showSug(this.value) };
       $('q').onblur = hideSug;
       $('sugg').onmousedown = function (e) { var li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); pickSug(+li.dataset.i) } };
-      $('lgd').innerHTML = '<p>Dealer</p>' + Object.keys(BRAND_ICON).map(function (b) { return '<div class="lg"><img class="bi" style="width:20px;height:20px;border-width:1px" src="' + BRAND_ICON[b] + '" alt="" onerror="this.remove()">' + esc(b) + '</div>' }).join('');
+      $('lgd').innerHTML = '<p>Dealer</p>' + Object.keys(BRAND_ICON).map(function (b) { return '<div class="lg"><img class="bi" width="20" height="20" style="width:20px;height:20px;border-width:1px" src="' + BRAND_ICON[b] + '" alt="" onerror="this.remove()">' + esc(b) + '</div>' }).join('');
       var LBL = { 'Motor': 'Bengkel motor', 'Mobil': 'Bengkel mobil', 'Mobil Sparepart': 'Toko sparepart', 'Motor Sparepart': 'Toko sparepart motor' };
-      $('lgbk').innerHTML = Object.keys(BENGKEL_ICON).map(function (k) { return '<div class="lg"><img class="bi" style="width:20px;height:20px;border-width:1px" src="' + BENGKEL_ICON[k] + '" alt="" onerror="this.remove()">' + (LBL[k] || k) + '</div>' }).join('');
+      $('lgbk').innerHTML = Object.keys(BENGKEL_ICON).filter(function (k) { return !/sparepart/i.test(k) }).map(function (k) { return '<div class="lg"><img class="bi" width="20" height="20" style="width:20px;height:20px;border-width:1px" src="' + BENGKEL_ICON[k] + '" alt="" onerror="this.remove()">' + (LBL[k] || k) + '</div>' }).join('');
       $('src').textContent = 'Sumber data: ' + SUMBER_DATA + '. Diperbarui: ' + TGL_DATA + '.';
       if (miss.length) say('Data gagal dimuat: ' + miss.join(', ') + '. Pastikan folder data/ lengkap dan buka peta lewat server.');
       /* ---- landing page: #peta = tampilan peta, selain itu = beranda ---- */
-      $('lbr').innerHTML = Object.keys(BRAND_ICON).map(function (b) { return '<img src="' + BRAND_ICON[b] + '" alt="' + esc(b) + '" title="' + esc(b) + '" onerror="this.remove()">' }).join('');
+      $('lbr').innerHTML = Object.keys(BRAND_ICON).map(function (b) { return '<img width="22" height="22" src="' + BRAND_ICON[b] + '" alt="' + esc(b) + '" title="' + esc(b) + '" onerror="this.remove()">' }).join('');
       function navSync() {
         var h = location.hash, cur = h === '#peta' ? 'peta' : (h === '#cara-kerja' ? 'cara' : 'home');
         document.querySelectorAll('#nav a[data-nav]').forEach(function (a) { if (a.dataset.nav === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') })
@@ -2270,14 +2565,23 @@
         if (bengkels.length) $('sBengkel').textContent = bengkels.length;
         var best = null;
         for (var i = 0; i < dealers.length && !best; i++) {
-          var d = dealers[i];
-          var near = bengkels.filter(function (b) { return !b.spr }).map(function (b) { return { b: b, d: d.ll.distanceTo(b.ll) } }).filter(function (x) { return x.d <= RADIUS }).sort(function (a, b) { return a.d - b.d });
-          if (near.length >= 3) best = { d: d, n: near.slice(0, 3) }
+          var d = dealers[i], near = [];
+          for (var j = 0; j < bengkels.length; j++) {
+            var b = bengkels[j];
+            if (b.spr) continue;
+            if (Math.abs(b.lat - d.lat) > LAT_DEG_PAD || Math.abs(b.lng - d.lng) > LNG_DEG_PAD) continue;
+            var dist = haversine(d.latRad, d.cosLat, d.lngRad, b);
+            if (dist <= RADIUS) near.push({ b: b, d: dist });
+          }
+          if (near.length >= 3) {
+            near.sort(function (a, b) { return a.d - b.d });
+            best = { d: d, n: near.slice(0, 3) };
+          }
         }
         if (!best) return;
         $('resTitle').textContent = 'Bengkel terdekat dari ' + best.d.name;
         $('hvDealer').textContent = best.d.name;
-        function meta(x) { var r = parseFloat(x.b.rating), j = fmtJam(x.b); return (isFinite(r) ? '\u2605 ' + r.toFixed(1) : '') + (j ? (isFinite(r) ? ' \u00b7 ' : '') + j : '') }
+        function meta(x) { var r = x.b._rating, j = fmtJam(x.b); return (r >= 0 ? '\u2605 ' + r.toFixed(1) : '') + (j ? (r >= 0 ? ' \u00b7 ' : '') + j : '') }
         $('res').innerHTML = best.n.map(function (x) {
           var m = meta(x);
           return '<article class="rc"><div class="rc-bar"></div><div class="rc-body"><div class="rc-top"><span>' + esc(x.b.name) + '</span><span class="rc-km">' + km(x.d) + '</span></div><div class="rc-m">Bengkel ' + esc(x.b.cat) + '</div>' + (m ? '<div class="rc-m">' + m + '</div>' : '') + '</div></article>'
@@ -2315,7 +2619,9 @@
           if (!t) return; var rows = parseCSV(t), h = rows.shift().map(norm), ni = h.indexOf('nama'), ji = h.indexOf('jam');
           if (ni < 0 || ji < 0) { say('jam_operasional.csv harus punya kolom Nama dan Jam.'); return }
           var m = {}; rows.forEach(function (r) { if (r[ni] && r[ji] && r[ji].trim()) m[norm(r[ni])] = r[ji].trim() });
-          dealers.concat(bengkels).forEach(function (it) { it.jam = m[norm(it.name)] || it.jam || '' }); draw(); sample()
+          for (var i = 0; i < dealers.length; i++) dealers[i].jam = m[norm(dealers[i].name)] || dealers[i].jam || '';
+          for (var j = 0; j < bengkels.length; j++) bengkels[j].jam = m[norm(bengkels[j].name)] || bengkels[j].jam || '';
+          sample();
         }).catch(function () { })
       }
       loadJam();

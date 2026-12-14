@@ -136,8 +136,8 @@ var S={mode:'dealer',cat:'all',sp:'all',br:'all',r:'all',q:'',sort:'name',sel:nu
 var cur=[],me=null,meLayer=null,lastClusterSig='',selectTimer=0,selectOpenFn=null,focusMoveFn=null;
 var TITLE={dealer:'Dealer',bengkel:'Bengkel',radius:'Dealer Dan Bengkel Radius 2 Km'};
 
-var BRAND_ICON={'Honda':'markers/honda.jpeg','Yamaha':'markers/yamaha.png','Daihatsu':'markers/daihatsu.jpeg'};
-var BENGKEL_ICON={'Motor':'markers/motor.jpeg','Mobil':'markers/mobil.png'};
+var BRAND_ICON={'Honda':'markers/honda.jpeg?v=2','Yamaha':'markers/yamaha.png?v=2','Daihatsu':'markers/daihatsu.jpeg?v=2'};
+var BENGKEL_ICON={'Motor':'markers/motor.jpeg?v=2','Mobil':'markers/mobil.png?v=2','Mobil Sparepart':'markers/sparepart.png?v=2'};
 var ICON_CACHE={},ME_ICON=L.divIcon({className:'',html:'<i class="me"></i>',iconSize:[20,20],iconAnchor:[10,10]});
 function getFallbackIcon(it,st){
  if(it.kind==='dealer'){var pk='pin:'+st;if(!ICON_CACHE[pk])ICON_CACHE[pk]=L.divIcon({className:'',html:'<i class="pin '+st+'"></i>',iconSize:[24,24],iconAnchor:[12,25]});return ICON_CACHE[pk]}

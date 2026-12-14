@@ -51,7 +51,6 @@ Geoinformatika/
 ├── legend/         # Gambar legenda layer hasil ekspor qgis2web
 ├── markers/        # Ikon marker (logo brand dealer dan ikon jenis bengkel)
 ├── webfonts/       # Font untuk ikon antarmuka
-├── screenshots/    # Tangkapan layar untuk dokumentasi
 └── README.md       # Dokumentasi project
 ```
 
